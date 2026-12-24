@@ -7,6 +7,18 @@ export interface PlayerInfo {
   id: string
   nickname: string
   online: boolean
+  active: boolean
+  done: boolean
+}
+
+/** 這一刻輪到自己做的事。資料庫只會回傳自己看得到的部分。 */
+export interface Task {
+  my_prompt?: string | null
+  step_id?: string
+  status?: 'pending' | 'submitted' | 'missed'
+  upload_prefix?: string
+  prompt?: string
+  image_path?: string
 }
 
 export interface RoomView {
@@ -16,6 +28,12 @@ export interface RoomView {
   role: 'player' | 'judge' | 'guest'
   server_now: string
   phase_deadline: string | null
+  advance_at: string | null
+  round: number
+  rounds: number
+  task: Task | null
+  /** 伺服器時間減本機時間（毫秒），倒數以伺服器為準 */
+  clock_offset: number
   expected_players: number
   min_players: number
   me: { id: string; nickname: string } | null
@@ -30,7 +48,12 @@ async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
 }
 
 export const api = {
-  getView: (code: string) => rpc<RoomView>('get_room_view', { p_code: code }),
+  getView: async (code: string): Promise<RoomView> => {
+    await ensureSession()
+    const sent = Date.now()
+    const view = await rpc<RoomView>('get_room_view', { p_code: code })
+    return { ...view, clock_offset: Date.parse(view.server_now) - (sent + Date.now()) / 2 }
+  },
   createRoom: (pin: string) => rpc<{ code: string }>('create_room', { p_pin: pin }),
   claimHost: (code: string, pin: string) => rpc<void>('claim_host', { p_code: code, p_pin: pin }),
   join: (code: string, nickname: string) =>
@@ -43,6 +66,31 @@ export const api = {
     rpc<void>('remove_player', { p_code: code, p_player_id: playerId }),
   startGame: (code: string, version: number) =>
     rpc<void>('start_game', { p_code: code, p_version: version }),
+  submitPrompt: (code: string, prompt: string) =>
+    rpc<void>('submit_prompt', { p_code: code, p_prompt: prompt }),
+  /** path 傳 null 代表交白卷 */
+  submitDrawing: (code: string, stepId: string, path: string | null) =>
+    rpc<void>('submit_drawing', { p_code: code, p_step_id: stepId, p_path: path }),
+  uploadDrawing: async (prefix: string, png: Blob): Promise<string> => {
+    await ensureSession()
+    const random = Math.random().toString(36).slice(2) + Date.now().toString(36)
+    const path = `${prefix}/${random}.png`
+    const { error } = await supabase.storage.from('drawings').upload(path, png, { contentType: 'image/png' })
+    if (error) throw error
+    return path
+  },
+  downloadDrawing: async (path: string): Promise<Blob> => {
+    await ensureSession()
+    const { data, error } = await supabase.storage.from('drawings').download(path)
+    if (error) throw error
+    return data
+  },
+  extendTime: (code: string, version: number) =>
+    rpc<void>('extend_time', { p_code: code, p_version: version }),
+  endNow: (code: string, version: number) =>
+    rpc<void>('end_now', { p_code: code, p_version: version }),
+  setActive: (code: string, playerId: string, active: boolean) =>
+    rpc<void>('set_player_active', { p_code: code, p_player_id: playerId, p_active: active }),
   resetToLobby: (code: string) => rpc<void>('reset_to_lobby', { p_code: code }),
 }
 
@@ -53,7 +101,7 @@ export function errorText(e: unknown): string {
   if (err.code === 'anonymous_provider_disabled')
     return 'Supabase 還沒開啟匿名登入（Allow anonymous sign-ins）。'
   if (err.status === 429) return '短時間內太多人登入，請稍等一下再試。'
-  if (err.code === 'PGRST202') return '資料庫還沒建立好，請先在 SQL Editor 執行 0001_lobby.sql。'
+  if (err.code === 'PGRST202') return '資料庫還沒建立好，請到 SQL Editor 依序執行 supabase/migrations 裡的檔案。'
   if (/fetch|network|load failed/i.test(err.message ?? '')) return '連不上伺服器，請檢查網路。'
   return `發生錯誤：${err.message ?? '未知原因'}`
 }

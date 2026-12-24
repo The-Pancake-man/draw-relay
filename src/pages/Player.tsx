@@ -3,11 +3,15 @@ import { useParams } from 'react-router'
 import { ErrorNote, OfflineBar, Page, RoomLoading } from '../components/Notice'
 import { useAction } from '../hooks/useAction'
 import { useRoomView } from '../hooks/useRoomView'
+import { useWakeLock } from '../hooks/useWakeLock'
+import { DrawingPhase } from '../phases/DrawingPhase'
+import { PromptPhase } from '../phases/PromptPhase'
 import { api, loadRejoinCode, saveRejoinCode, type RoomView } from '../lib/api'
 
 export function Player() {
   const code = (useParams().code ?? '').toUpperCase()
   const { view, error, refresh } = useRoomView(code)
+  useWakeLock(view?.role === 'player' && view.phase !== 'lobby')
   if (!view) return <RoomLoading error={error} />
 
   return (
@@ -20,12 +24,20 @@ export function Player() {
       ) : view.phase === 'lobby' ? (
         <Waiting view={view} />
       ) : (
-        <>
-          <h1>遊戲開始了！</h1>
-          <p>{view.me?.nickname}，出題畫面會在下一步接上。</p>
-        </>
+        <Playing view={view} refresh={refresh} />
       )}
     </Page>
+  )
+}
+
+function Playing({ view, refresh }: { view: RoomView; refresh: () => Promise<void> }) {
+  if (view.phase === 'prompt') return <PromptPhase view={view} refresh={refresh} />
+  if (view.phase === 'drawing') return <DrawingPhase view={view} refresh={refresh} />
+  return (
+    <>
+      <h1>5 輪接龍完成！</h1>
+      <p>猜題會在下一步接上。</p>
+    </>
   )
 }
 

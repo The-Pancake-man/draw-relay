@@ -1,17 +1,24 @@
 import { QRCodeSVG } from 'qrcode.react'
 import { useParams } from 'react-router'
 import { OfflineBar, RoomLoading } from '../components/Notice'
+import { DoneList, phaseTitle, Timer } from '../components/Progress'
 import { useRoomView } from '../hooks/useRoomView'
 import { inviteUrl } from '../lib/api'
 
 /** 投影畫面：只顯示所有人都能看的內容 */
 export function Screen() {
   const code = (useParams().code ?? '').toUpperCase()
-  const { view, error } = useRoomView(code)
+  const { view, error } = useRoomView(code, 2000)
   if (!view) return <RoomLoading error={error} />
 
   if (view.phase !== 'lobby')
-    return <main className="screen"><h1>遊戲進行中</h1><p>看自己的手機！</p></main>
+    return (
+      <main className="screen">
+        <OfflineBar error={error} />
+        <header className="phase-head"><h1>{phaseTitle(view)}</h1><Timer view={view} /></header>
+        {view.phase_deadline ? <DoneList view={view} /> : <p>準備猜題！</p>}
+      </main>
+    )
 
   return (
     <main className="screen">

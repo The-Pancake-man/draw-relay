@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { ErrorNote, OfflineBar, Page, RoomLoading } from '../components/Notice'
+import { phaseTitle, Timer } from '../components/Progress'
 import { useAction } from '../hooks/useAction'
 import { useRoomView } from '../hooks/useRoomView'
 import { api, inviteUrl, type PlayerInfo, type RoomView } from '../lib/api'
@@ -8,7 +9,7 @@ import { ClaimForm } from './Host'
 
 export function HostRoom() {
   const code = (useParams().code ?? '').toUpperCase()
-  const { view, error, refresh } = useRoomView(code)
+  const { view, error, refresh } = useRoomView(code, 2000)
   if (!view) return <RoomLoading error={error} />
   if (view.role === 'player')
     return <Page><p>這個瀏覽器已經是玩家，請換一台裝置當裁判。</p></Page>
@@ -72,6 +73,7 @@ function Lobby({ view, refresh }: Props) {
 
 function Started({ view, refresh }: Props) {
   const { busy, error, run } = useAction()
+  const active = view.players.filter((p) => p.active)
   const reset = () => {
     if (!confirm('回到大廳會清掉這一局的題目、畫作和分數。確定嗎？')) return
     void run(async () => {
@@ -81,9 +83,24 @@ function Started({ view, refresh }: Props) {
   }
   return (
     <>
-      <p>遊戲已開始，出題階段會在下一步接上。</p>
+      <header className="phase-head"><h2>{phaseTitle(view)}</h2><Timer view={view} /></header>
+      {view.phase_deadline ? (
+        <>
+          <div className="row">
+            <button className="secondary" disabled={busy} onClick={() => void run(async () => {
+              await api.extendTime(view.code, view.version)
+              await refresh()
+            })}>延長 30 秒</button>
+            <button className="secondary" disabled={busy} onClick={() => void run(async () => {
+              await api.endNow(view.code, view.version)
+              await refresh()
+            })}>立即收卷</button>
+          </div>
+          <p>已交 {active.filter((p) => p.done).length} / {active.length}。全部交齊會自動進下一輪。</p>
+        </>
+      ) : <p>猜題會在下一步接上。</p>}
       <ul className="manage">
-        {view.players.map((p) => <PlayerRow key={p.id} p={p} code={view.code} refresh={refresh} />)}
+        {view.players.map((p) => <PlayerRow key={p.id} p={p} code={view.code} refresh={refresh} playing />)}
       </ul>
       <button className="secondary" disabled={busy} onClick={reset}>結束這局，回到大廳</button>
       <ErrorNote text={error} />
@@ -91,14 +108,26 @@ function Started({ view, refresh }: Props) {
   )
 }
 
-function PlayerRow({ p, code, refresh, canRemove }: {
-  p: PlayerInfo; code: string; refresh: () => Promise<void>; canRemove?: boolean
+function PlayerRow({ p, code, refresh, canRemove, playing }: {
+  p: PlayerInfo; code: string; refresh: () => Promise<void>; canRemove?: boolean; playing?: boolean
 }) {
   const { busy, error, run } = useAction()
   const [newCode, setNewCode] = useState<string | null>(null)
   return (
     <li>
-      <span className={p.online ? 'name' : 'name away'}>{p.nickname}{!p.online && '（離線）'}</span>
+      <span className={p.online && p.active ? 'name' : 'name away'}>
+        {playing && p.active && p.done && '✓ '}{p.nickname}
+        {!p.active ? '（已離場）' : !p.online && '（離線）'}
+      </span>
+      {playing && (
+        <button className="link" disabled={busy} onClick={() => {
+          if (!p.active || confirm(`${p.nickname} 離場？之後每一輪都不會等他，回來時可以再恢復。`))
+            void run(async () => {
+              await api.setActive(code, p.id, !p.active)
+              await refresh()
+            })
+        }}>{p.active ? '標記離場' : '恢復上場'}</button>
+      )}
       <button className="link" disabled={busy} onClick={() => void run(async () => {
         setNewCode((await api.reissueCode(code, p.id)).rejoin_code)
       })}>重發重連碼</button>
