@@ -1,0 +1,81 @@
+import { ensureSession, storagePrefix, supabase } from './supabase'
+
+export type Phase =
+  | 'lobby' | 'prompt' | 'drawing' | 'guessing' | 'reviewing' | 'summary' | 'replay' | 'finished'
+
+export interface PlayerInfo {
+  id: string
+  nickname: string
+  online: boolean
+}
+
+export interface RoomView {
+  code: string
+  phase: Phase
+  version: number
+  role: 'player' | 'judge' | 'guest'
+  server_now: string
+  phase_deadline: string | null
+  expected_players: number
+  min_players: number
+  me: { id: string; nickname: string } | null
+  players: PlayerInfo[]
+}
+
+async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
+  await ensureSession()
+  const { data, error } = await supabase.rpc(name, args)
+  if (error) throw error
+  return data as T
+}
+
+export const api = {
+  getView: (code: string) => rpc<RoomView>('get_room_view', { p_code: code }),
+  createRoom: (pin: string) => rpc<{ code: string }>('create_room', { p_pin: pin }),
+  claimHost: (code: string, pin: string) => rpc<void>('claim_host', { p_code: code, p_pin: pin }),
+  join: (code: string, nickname: string) =>
+    rpc<{ rejoin_code: string }>('join_room', { p_code: code, p_nickname: nickname }),
+  rejoin: (code: string, nickname: string, rejoinCode: string) =>
+    rpc<void>('rejoin_room', { p_code: code, p_nickname: nickname, p_rejoin_code: rejoinCode }),
+  reissueCode: (code: string, playerId: string) =>
+    rpc<{ rejoin_code: string }>('reissue_rejoin_code', { p_code: code, p_player_id: playerId }),
+  removePlayer: (code: string, playerId: string) =>
+    rpc<void>('remove_player', { p_code: code, p_player_id: playerId }),
+  startGame: (code: string, version: number) =>
+    rpc<void>('start_game', { p_code: code, p_version: version }),
+  resetToLobby: (code: string) => rpc<void>('reset_to_lobby', { p_code: code }),
+}
+
+/** 把錯誤轉成玩家看得懂的話。P0001 是我們在資料庫裡自己寫的中文訊息。 */
+export function errorText(e: unknown): string {
+  const err = e as { code?: string; message?: string; status?: number }
+  if (err.code === 'P0001' && err.message) return err.message
+  if (err.code === 'anonymous_provider_disabled')
+    return 'Supabase 還沒開啟匿名登入（Allow anonymous sign-ins）。'
+  if (err.status === 429) return '短時間內太多人登入，請稍等一下再試。'
+  if (err.code === 'PGRST202') return '資料庫還沒建立好，請先在 SQL Editor 執行 0001_lobby.sql。'
+  if (/fetch|network|load failed/i.test(err.message ?? '')) return '連不上伺服器，請檢查網路。'
+  return `發生錯誤：${err.message ?? '未知原因'}`
+}
+
+const codeKey = (room: string) => `${storagePrefix}rejoin:${room}`
+
+export function saveRejoinCode(room: string, value: string) {
+  try {
+    localStorage.setItem(codeKey(room), value)
+  } catch {
+    // 無痕模式可能不能寫入，不影響遊戲
+  }
+}
+
+export function loadRejoinCode(room: string): string | null {
+  try {
+    return localStorage.getItem(codeKey(room))
+  } catch {
+    return null
+  }
+}
+
+/** 給朋友的加入連結。openExternalBrowser=1 會讓 LINE 改用手機的瀏覽器開啟。 */
+export const inviteUrl = (code: string) =>
+  `${location.origin}${location.pathname}?openExternalBrowser=1#/r/${code}`

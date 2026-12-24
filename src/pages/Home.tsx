@@ -18,11 +18,12 @@ export function Home() {
         <label htmlFor="code">房間代碼</label>
         <input
           id="code"
+          className="code-input"
           value={code}
           onChange={(e) => setCode(e.target.value)}
           autoCapitalize="characters"
           autoComplete="off"
-          maxLength={6}
+          maxLength={4}
         />
         <button disabled={!roomCode}>加入遊戲</button>
       </form>

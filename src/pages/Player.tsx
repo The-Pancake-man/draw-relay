@@ -1,12 +1,105 @@
-import { Link, useParams } from 'react-router'
+import { useState, type FormEvent } from 'react'
+import { useParams } from 'react-router'
+import { ErrorNote, OfflineBar, Page, RoomLoading } from '../components/Notice'
+import { useAction } from '../hooks/useAction'
+import { useRoomView } from '../hooks/useRoomView'
+import { api, loadRejoinCode, saveRejoinCode, type RoomView } from '../lib/api'
 
 export function Player() {
-  const { code } = useParams()
+  const code = (useParams().code ?? '').toUpperCase()
+  const { view, error, refresh } = useRoomView(code)
+  if (!view) return <RoomLoading error={error} />
+
   return (
-    <main className="page">
-      <h1>房間 {code}</h1>
-      <p>玩家畫面，下一步會接上大廳。</p>
-      <Link to="/">回首頁</Link>
-    </main>
+    <Page>
+      <OfflineBar error={error} />
+      {view.role === 'judge' ? (
+        <p>這個瀏覽器是這間房的裁判。玩家請用自己的手機加入。</p>
+      ) : view.role === 'guest' ? (
+        <JoinForm view={view} onDone={refresh} />
+      ) : view.phase === 'lobby' ? (
+        <Waiting view={view} />
+      ) : (
+        <>
+          <h1>遊戲開始了！</h1>
+          <p>{view.me?.nickname}，出題畫面會在下一步接上。</p>
+        </>
+      )}
+    </Page>
+  )
+}
+
+function JoinForm({ view, onDone }: { view: RoomView; onDone: () => Promise<void> }) {
+  const started = view.phase !== 'lobby'
+  const [returning, setReturning] = useState(false)
+  const [nickname, setNickname] = useState('')
+  const [rejoinCode, setRejoinCode] = useState('')
+  const { busy, error, run } = useAction()
+  const useCode = started || returning
+
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    void run(async () => {
+      if (useCode) {
+        await api.rejoin(view.code, nickname, rejoinCode)
+        saveRejoinCode(view.code, rejoinCode)
+      } else {
+        const res = await api.join(view.code, nickname)
+        saveRejoinCode(view.code, res.rejoin_code)
+      }
+      await onDone()
+    })
+  }
+
+  return (
+    <>
+      <h1>{useCode ? '回到座位' : '加入遊戲'}</h1>
+      {started && <p>遊戲已經開始。用原本的暱稱和重連碼回到座位，忘記重連碼可以請裁判重發。</p>}
+      <form onSubmit={submit} className="stack">
+        <label htmlFor="nickname">暱稱</label>
+        <input id="nickname" value={nickname} maxLength={12} autoComplete="off"
+          onChange={(e) => setNickname(e.target.value)} />
+        {useCode && (
+          <>
+            <label htmlFor="rejoin">重連碼（4 位數字）</label>
+            <input id="rejoin" className="code-input" value={rejoinCode} maxLength={4}
+              inputMode="numeric" autoComplete="off"
+              onChange={(e) => setRejoinCode(e.target.value)} />
+          </>
+        )}
+        <button disabled={busy || !nickname.trim() || (useCode && rejoinCode.length !== 4)}>
+          {useCode ? '回到座位' : '加入'}
+        </button>
+        <ErrorNote text={error} />
+      </form>
+      {!started && (
+        <button className="link" onClick={() => setReturning(!returning)}>
+          {returning ? '我是第一次加入' : '我剛剛加入過，但換了手機或瀏覽器'}
+        </button>
+      )}
+    </>
+  )
+}
+
+function Waiting({ view }: { view: RoomView }) {
+  const rejoinCode = loadRejoinCode(view.code)
+  return (
+    <>
+      <h1>{view.me?.nickname}，你已加入</h1>
+      <p>等裁判開始遊戲。目前 {view.players.length} 人。</p>
+      {rejoinCode && (
+        <div className="card">
+          <p>你的重連碼，建議截圖。換手機或瀏覽器時用得到。</p>
+          <p className="big-code">{rejoinCode}</p>
+        </div>
+      )}
+      <ul className="players">
+        {view.players.map((p) => (
+          <li key={p.id} className={p.online ? '' : 'away'}>
+            {p.nickname}{p.id === view.me?.id && '（你）'}
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }
