@@ -47,9 +47,6 @@ export interface ResultRow {
 }
 
 export interface ReplayInfo {
-  /** 0 是原題目，1 以後是第幾棒的圖 */
-  step: number
-  auto: boolean
   frames: { round: number; artist: string; image_path: string | null }[]
 }
 
@@ -155,8 +152,9 @@ export const api = {
     rpc<void>('unlock_chain', { p_code: code, p_version: version }),
   nextChain: (code: string, version: number) =>
     rpc<void>('next_chain', { p_code: code, p_version: version }),
-  setReplay: (code: string, version: number, step: number | null, auto: boolean) =>
-    rpc<void>('set_replay', { p_code: code, p_version: version, p_step: step, p_auto: auto }),
+  /** 只切換全場要不要進入回放模式，看哪一張由每個人自己選 */
+  setReplay: (code: string, version: number, on: boolean) =>
+    rpc<void>('set_replay', { p_code: code, p_version: version, p_step: on ? 0 : null, p_auto: false }),
   extendTime: (code: string, version: number) =>
     rpc<void>('extend_time', { p_code: code, p_version: version }),
   endNow: (code: string, version: number) =>

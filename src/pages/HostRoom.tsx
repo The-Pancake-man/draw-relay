@@ -5,7 +5,7 @@ import { DoneList, phaseTitle, Timer } from '../components/Progress'
 import { useAction } from '../hooks/useAction'
 import { useRoomView } from '../hooks/useRoomView'
 import { api, inviteUrl, type PlayerInfo, type RoomView } from '../lib/api'
-import { Evolution, useReplayStep } from '../phases/Evolution'
+import { Evolution } from '../phases/Evolution'
 import { ResultTable, ReviewStage, Standings } from '../phases/Results'
 import { ClaimForm } from './Host'
 
@@ -127,12 +127,12 @@ function Started({ view, refresh }: Props) {
 
       {view.phase === 'replay' && (
         <>
-          {view.replay
-            ? <ReplayControls view={view} busy={busy} act={act} />
-            : <button className="big accent" disabled={busy}
-                onClick={act((c, v) => api.setReplay(c, v, 0, true))}>回放進化史</button>}
+          <button className="big accent" disabled={busy}
+            onClick={act((c, v) => api.setReplay(c, v, !view.replay))}>
+            {view.replay ? '結束回放，看排名' : '進入回放模式'}
+          </button>
           <button className="big" disabled={busy} onClick={act(api.nextChain)}>{last ? '公布最後排名' : '下一題'}</button>
-          {!view.replay && <Standings view={view} />}
+          {view.replay ? <Evolution key={view.chain!.index} view={view} /> : <Standings view={view} />}
           <button className="link" disabled={busy} onClick={act(api.unlockChain)}>判錯了，解除鎖定回到總覽</button>
         </>
       )}
@@ -146,30 +146,6 @@ function Started({ view, refresh }: Props) {
         </ul>
         <button className="secondary" disabled={busy} onClick={reset}>結束這局，回到大廳</button>
       </details>
-    </>
-  )
-}
-
-function ReplayControls({ view, busy, act }: {
-  view: RoomView; busy: boolean
-  act: (fn: (code: string, version: number) => Promise<unknown>) => () => void
-}) {
-  const step = useReplayStep(view)
-  const last = view.replay!.frames.length
-  const playing = view.replay!.auto && step < last
-  const go = (to: number | null, auto = false) => act((c, v) => api.setReplay(c, v, to, auto))
-  return (
-    <>
-      <Evolution view={view} />
-      <div className="row center">
-        <button className="secondary" disabled={busy || step === 0} onClick={go(step - 1)}>上一張</button>
-        <button className="secondary" disabled={busy}
-          onClick={playing ? go(step) : go(step === last ? 0 : step, true)}>
-          {playing ? '暫停' : step === last ? '重播' : '自動播放'}
-        </button>
-        <button className="secondary" disabled={busy || step === last} onClick={go(step + 1)}>下一張</button>
-        <button className="secondary" disabled={busy} onClick={go(null)}>看排名</button>
-      </div>
     </>
   )
 }

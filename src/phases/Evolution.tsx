@@ -1,58 +1,58 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Drawing } from '../components/Drawing'
-import type { RoomView } from '../lib/api'
+import { useDrawing } from '../hooks/useDrawing'
+import type { ReplayInfo, RoomView } from '../lib/api'
 
-const AUTO_MS = 3500 // 自動播放時每張停留多久
+type Frame = ReplayInfo['frames'][number]
+const NOT_DRAWN = '這一棒沒有畫出來，下一棒看的是更前面的圖'
 
-/** 現在播到第幾格。自動播放由伺服器時間推算，全場畫面會同步。 */
-export function useReplayStep(view: RoomView): number {
-  const replay = view.replay
-  const last = replay?.frames.length ?? 0
-  const elapsed = replay?.auto && view.phase_starts_at
-    ? Math.max(0, Date.now() + view.clock_offset - Date.parse(view.phase_starts_at)) : 0
-  const step = Math.min(last, (replay?.step ?? 0) + Math.floor(elapsed / AUTO_MS))
-  const running = !!replay?.auto && step < last
-  const [, tick] = useState(0)
-  useEffect(() => {
-    if (!running) return
-    const timer = setInterval(() => tick((n) => n + 1), 200)
-    return () => clearInterval(timer)
-  }, [running])
-  return step
-}
-
-/** 進化史：原題目 → 圖 1 → … → 圖 5，附上每一棒的畫師 */
+/** 進化史：五張圖直接列在下面，每個人在自己的畫面上點想看的那張 */
 export function Evolution({ view }: { view: RoomView }) {
-  const step = useReplayStep(view)
   const { frames } = view.replay!
-  const chain = view.chain!
-  const frame = step > 0 ? frames[step - 1]! : null
+  const [picked, setPicked] = useState(0)
+  const frame = frames[picked]!
   return (
     <div className="evolution">
-      <p className="caption">
-        {frame ? <>第 {frame.round} 棒，<b>{frame.artist}</b></> : <>原題目，<b>{chain.owner}</b> 出題</>}
-      </p>
-      {/* 全部先掛上來下載好，換張時才不會閃一下 */}
-      <div className="frames">
-        <div className="frame title-frame" hidden={step !== 0}><p>{chain.prompt}</p></div>
+      <p className="caption">{view.chain!.owner} 出的原題目：<b>{view.chain!.prompt}</b></p>
+      <div className="frame">
+        {frame.image_path
+          ? <Drawing path={frame.image_path} alt={`第 ${frame.round} 棒，${frame.artist} 畫的圖`} />
+          : <p>{NOT_DRAWN}</p>}
+      </div>
+      <p className="caption">第 {frame.round} 棒，<b>{frame.artist}</b></p>
+      <div className="strip" role="group" aria-label="選擇要看哪一棒的圖">
         {frames.map((f, i) => (
-          <div key={f.round} className="frame" hidden={step !== i + 1}>
-            {f.image_path
-              ? <Drawing path={f.image_path} alt={`第 ${f.round} 棒，${f.artist} 畫的圖`} />
-              : <p>這一棒沒有畫出來，下一棒看的是更前面的圖</p>}
-          </div>
+          <button key={f.round} aria-pressed={i === picked} onClick={() => setPicked(i)}
+            aria-label={`第 ${f.round} 棒，${f.artist}`}>
+            <Thumb frame={f} /><span>{f.artist}</span>
+          </button>
         ))}
       </div>
-      <ol className="strip" aria-hidden="true">
-        <li className={step === 0 ? 'now' : ''}>題</li>
-        {frames.map((f, i) => (
-          <li key={f.round} className={step === i + 1 ? 'now' : ''}>
-            {i < step && f.image_path ? <Drawing path={f.image_path} alt="" /> : f.round}
-          </li>
-        ))}
-      </ol>
-      {step > 0 && <p className="caption">原題目：<b>{chain.prompt}</b></p>}
     </div>
   )
 }
 
+function Thumb({ frame }: { frame: Frame }) {
+  const { url } = useDrawing(frame.image_path)
+  return <i>{url ? <img src={url} alt="" /> : frame.image_path ? '…' : '沒畫'}</i>
+}
+
+/** 投影版：沒有人能在投影上點，所以原題目和五張圖一次全部攤開 */
+export function EvolutionWall({ view }: { view: RoomView }) {
+  return (
+    <ol className="wall">
+      <li>
+        <p className="caption"><b>{view.chain!.owner}</b> 出題</p>
+        <div className="frame title-frame"><p>{view.chain!.prompt}</p></div>
+      </li>
+      {view.replay!.frames.map((f) => (
+        <li key={f.round}>
+          <p className="caption">第 {f.round} 棒，<b>{f.artist}</b></p>
+          <div className="frame">
+            {f.image_path ? <Drawing path={f.image_path} alt={`${f.artist} 畫的圖`} /> : <p>{NOT_DRAWN}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  )
+}
