@@ -154,3 +154,7 @@ button:disabled { cursor: default; }
 .wall .caption { margin-bottom: 0.5vmin; font-size: 1em; }
 .screen .wall .frame { width: 35vmin; margin: 0 auto; }
 .screen .wall .drawing { width: 100%; max-width: none; margin: 0; }
+.points small { display: block; color: #4d5c55; font-size: 0.8125rem; font-weight: 400; white-space: nowrap; }
+.screen .points small { font-size: 0.7em; }
+.changes { margin: 0 0 0.75rem; padding: 0.625rem 0.875rem; border-radius: 0.5rem; background: #fdf0d8; }
+.changes p { margin: 0; }

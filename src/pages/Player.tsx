@@ -43,7 +43,7 @@ function Playing({ view, refresh }: { view: RoomView; refresh: () => Promise<voi
       <header className="phase-head"><h1>{phaseTitle(view)}</h1></header>
       {view.phase === 'reviewing' && <ReviewStage view={view} />}
       {view.phase === 'summary' && <ResultTable view={view} />}
-      {view.replay ? <Evolution key={view.chain!.index} view={view} /> : view.standings && <Standings view={view} />}
+      {view.replay ? <Evolution key={view.chain!.index} view={view} /> : view.phase !== 'summary' && view.standings && <Standings view={view} />}
     </>
   )
 }

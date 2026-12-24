@@ -1,12 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { ErrorNote, OfflineBar, Page, RoomLoading } from '../components/Notice'
 import { DoneList, phaseTitle, Timer } from '../components/Progress'
 import { useAction } from '../hooks/useAction'
 import { useRoomView } from '../hooks/useRoomView'
-import { api, inviteUrl, type PlayerInfo, type RoomView } from '../lib/api'
+import { api, inviteUrl, type PlayerInfo, type RoomView, type Verdict } from '../lib/api'
 import { Evolution } from '../phases/Evolution'
-import { ResultTable, ReviewStage, Standings } from '../phases/Results'
+import { ResultTable, ReviewStage, Standings, VERDICT } from '../phases/Results'
 import { ClaimForm } from './Host'
 
 export function HostRoom() {
@@ -107,11 +107,7 @@ function Started({ view, refresh }: Props) {
 
       {view.phase === 'reviewing' && (
         <ReviewStage view={view}>
-          <div className="judge" key={view.version}>
-            <button className="correct" disabled={busy} onClick={act((c, v) => api.judge(c, v, 'correct'))}>對</button>
-            <button className="half" disabled={busy} onClick={act((c, v) => api.judge(c, v, 'half'))}>半對</button>
-            <button className="wrong" disabled={busy} onClick={act((c, v) => api.judge(c, v, 'wrong'))}>不對</button>
-          </div>
+          <JudgeButtons key={view.version} busy={busy} onJudge={(verdict) => act((c, v) => api.judge(c, v, verdict))()} />
         </ReviewStage>
       )}
 
@@ -147,6 +143,24 @@ function Started({ view, refresh }: Props) {
         <button className="secondary" disabled={busy} onClick={reset}>結束這局，回到大廳</button>
       </details>
     </>
+  )
+}
+
+/** 換人後先鎖住半秒，免得手快連點兩下，把下一位也判掉 */
+function JudgeButtons({ busy, onJudge }: { busy: boolean; onJudge: (verdict: Verdict) => void }) {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setReady(true), 500)
+    return () => clearTimeout(timer)
+  }, [])
+  return (
+    <div className="judge">
+      {(['correct', 'half', 'wrong'] as const).map((verdict) => (
+        <button key={verdict} className={verdict} disabled={busy || !ready} onClick={() => onJudge(verdict)}>
+          {VERDICT[verdict]}
+        </button>
+      ))}
+    </div>
   )
 }
 

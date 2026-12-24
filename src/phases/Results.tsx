@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Drawing } from '../components/Drawing'
 import type { ResultRow, RoomView, Verdict } from '../lib/api'
 
@@ -28,13 +28,41 @@ export function ReviewStage({ view, children }: { view: RoomView; children?: Rea
   )
 }
 
-/** 本題總覽 */
+const signed = (points: number) => (points > 0 ? `+${points}` : '0')
+
+// 重判時總覽會先收起來，所以把上一次的結果記在外面，回來才能比對
+const lastSeen = new Map<string, ResultRow[]>()
+
+/** 重判後列出誰的判定或分數變了，沒有變化也會說 */
+function useChanges(view: RoomView): string[] | null {
+  const key = `${view.code}:${view.chain!.index}:${view.chain!.prompt}`
+  const results = view.results!
+  const [before] = useState(() => lastSeen.get(key))
+  useEffect(() => { lastSeen.set(key, results) }, [key, results])
+  if (!before) return null
+  return results.flatMap((now) => {
+    const old = before.find((r) => r.player_id === now.player_id)
+    if (!old || (old.verdict === now.verdict && old.points === now.points)) return []
+    const verdict = old.verdict === now.verdict ? '' : `${VERDICT[old.verdict]} → ${VERDICT[now.verdict]}，`
+    return [`${now.nickname}：${verdict}${signed(old.points)} → ${signed(now.points)}`]
+  })
+}
+
+/** 本題總覽。總分和名次已經把這一題算進去。 */
 export function ResultTable({ view, action }: { view: RoomView; action?: (row: ResultRow) => ReactNode }) {
   const chain = view.chain!
+  const changes = useChanges(view)
+  const total = new Map(view.standings?.map((s) => [s.player_id, s]))
   return (
     <>
       <p className="label">{chain.owner} 出的原題目</p>
       <p className="prompt">{chain.prompt}</p>
+      {changes && (
+        <div className="changes" role="status">
+          <b>{changes.length ? '重判後已重新計分' : '判定沒有改變，分數不變'}</b>
+          {changes.map((text) => <p key={text}>{text}</p>)}
+        </div>
+      )}
       <ul className="results">
         {view.results!.map((r) => (
           <li key={r.player_id} className={r.player_id === view.me?.id ? 'mine' : ''}>
@@ -44,7 +72,12 @@ export function ResultTable({ view, action }: { view: RoomView; action?: (row: R
               <small>{r.answer ?? '沒有交答案'}{r.elapsed_ms !== null && `，${seconds(r.elapsed_ms)}`}</small>
             </span>
             {action?.(r)}
-            <span className="points">{r.points > 0 ? `+${r.points}` : '0'}</span>
+            <span className="points">
+              {signed(r.points)}
+              {total.has(r.player_id) && (
+                <small>總分 {total.get(r.player_id)!.points}，第 {total.get(r.player_id)!.rank} 名</small>
+              )}
+            </span>
           </li>
         ))}
       </ul>
