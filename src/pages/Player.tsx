@@ -6,10 +6,11 @@ import { useRoomView } from '../hooks/useRoomView'
 import { useWakeLock } from '../hooks/useWakeLock'
 import { phaseTitle } from '../components/Progress'
 import { DrawingPhase } from '../phases/DrawingPhase'
+import { Evolution } from '../phases/Evolution'
 import { GuessPhase } from '../phases/GuessPhase'
 import { PromptPhase } from '../phases/PromptPhase'
 import { ResultTable, ReviewStage, Standings } from '../phases/Results'
-import { api, loadRejoinCode, saveRejoinCode, type RoomView } from '../lib/api'
+import { api, type RoomView } from '../lib/api'
 
 export function Player() {
   const code = (useParams().code ?? '').toUpperCase()
@@ -42,7 +43,7 @@ function Playing({ view, refresh }: { view: RoomView; refresh: () => Promise<voi
       <header className="phase-head"><h1>{phaseTitle(view)}</h1></header>
       {view.phase === 'reviewing' && <ReviewStage view={view} />}
       {view.phase === 'summary' && <ResultTable view={view} />}
-      {(view.phase === 'replay' || view.phase === 'finished') && <Standings view={view} />}
+      {view.replay ? <Evolution view={view} /> : view.standings && <Standings view={view} />}
     </>
   )
 }
@@ -60,10 +61,8 @@ function JoinForm({ view, onDone }: { view: RoomView; onDone: () => Promise<void
     void run(async () => {
       if (useCode) {
         await api.rejoin(view.code, nickname, rejoinCode)
-        saveRejoinCode(view.code, rejoinCode)
       } else {
-        const res = await api.join(view.code, nickname)
-        saveRejoinCode(view.code, res.rejoin_code)
+        await api.join(view.code, nickname)
       }
       await onDone()
     })
@@ -72,7 +71,7 @@ function JoinForm({ view, onDone }: { view: RoomView; onDone: () => Promise<void
   return (
     <>
       <h1>{useCode ? '回到座位' : '加入遊戲'}</h1>
-      {started && <p>遊戲已經開始。用原本的暱稱和重連碼回到座位，忘記重連碼可以請裁判重發。</p>}
+      {started && <p>遊戲已經開始。用原本的暱稱和重連碼回到座位，忘記重連碼可以問裁判。</p>}
       <form onSubmit={submit} className="stack">
         <label htmlFor="nickname">暱稱</label>
         <input id="nickname" value={nickname} maxLength={12} autoComplete="off"
@@ -100,7 +99,7 @@ function JoinForm({ view, onDone }: { view: RoomView; onDone: () => Promise<void
 }
 
 function Waiting({ view }: { view: RoomView }) {
-  const rejoinCode = loadRejoinCode(view.code)
+  const rejoinCode = view.me?.rejoin_code
   return (
     <>
       <h1>{view.me?.nickname}，你已加入</h1>

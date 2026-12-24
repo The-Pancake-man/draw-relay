@@ -6,6 +6,7 @@ import { DoneList, phaseTitle, Timer } from '../components/Progress'
 import { useStarted } from '../hooks/useCountdown'
 import { useRoomView } from '../hooks/useRoomView'
 import { inviteUrl, type RoomView } from '../lib/api'
+import { Evolution } from '../phases/Evolution'
 import { ResultTable, ReviewStage, Standings } from '../phases/Results'
 
 /** 投影畫面：只顯示所有人都能看的內容 */
@@ -52,7 +53,7 @@ function Playing({ view, error }: { view: RoomView; error: string | null }) {
           </div>
         ) : view.phase === 'reviewing' ? <ReviewStage view={view} />
           : view.phase === 'summary' ? <ResultTable view={view} />
-            : view.standings ? <Standings view={view} />
+            : view.replay ? <Evolution view={view} /> : view.standings ? <Standings view={view} />
               : <DoneList view={view} />}
       </main>
     )

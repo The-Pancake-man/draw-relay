@@ -1,4 +1,4 @@
-import { ensureSession, storagePrefix, supabase } from './supabase'
+import { ensureSession, supabase } from './supabase'
 
 export type Phase =
   | 'lobby' | 'prompt' | 'drawing' | 'guessing' | 'reviewing' | 'summary' | 'replay' | 'finished'
@@ -10,6 +10,8 @@ export interface PlayerInfo {
   active: boolean
   /** 這個階段需要他動作 */
   in_turn: boolean
+  /** 只有裁判拿得到。null 代表舊玩家，要重新產生 */
+  rejoin_code?: string | null
   done: boolean
 }
 
@@ -42,6 +44,13 @@ export interface ResultRow {
   verdict: Verdict
   speed_rank: number | null
   points: number
+}
+
+export interface ReplayInfo {
+  /** 0 是原題目，1 以後是第幾棒的圖 */
+  step: number
+  auto: boolean
+  frames: { round: number; artist: string; image_path: string | null }[]
 }
 
 export interface StandingRow {
@@ -79,11 +88,12 @@ export interface RoomView {
   review: ReviewInfo | null
   results: ResultRow[] | null
   standings: StandingRow[] | null
+  replay: ReplayInfo | null
   /** 伺服器時間減本機時間（毫秒），倒數以伺服器為準 */
   clock_offset: number
   expected_players: number
   min_players: number
-  me: { id: string; nickname: string } | null
+  me: { id: string; nickname: string; rejoin_code: string | null } | null
   players: PlayerInfo[]
 }
 
@@ -104,11 +114,11 @@ export const api = {
   createRoom: (pin: string) => rpc<{ code: string }>('create_room', { p_pin: pin }),
   claimHost: (code: string, pin: string) => rpc<void>('claim_host', { p_code: code, p_pin: pin }),
   join: (code: string, nickname: string) =>
-    rpc<{ rejoin_code: string }>('join_room', { p_code: code, p_nickname: nickname }),
+    rpc<void>('join_room', { p_code: code, p_nickname: nickname }),
   rejoin: (code: string, nickname: string, rejoinCode: string) =>
     rpc<void>('rejoin_room', { p_code: code, p_nickname: nickname, p_rejoin_code: rejoinCode }),
   reissueCode: (code: string, playerId: string) =>
-    rpc<{ rejoin_code: string }>('reissue_rejoin_code', { p_code: code, p_player_id: playerId }),
+    rpc<void>('reissue_rejoin_code', { p_code: code, p_player_id: playerId }),
   removePlayer: (code: string, playerId: string) =>
     rpc<void>('remove_player', { p_code: code, p_player_id: playerId }),
   startGame: (code: string, version: number) =>
@@ -145,6 +155,8 @@ export const api = {
     rpc<void>('unlock_chain', { p_code: code, p_version: version }),
   nextChain: (code: string, version: number) =>
     rpc<void>('next_chain', { p_code: code, p_version: version }),
+  setReplay: (code: string, version: number, step: number | null, auto: boolean) =>
+    rpc<void>('set_replay', { p_code: code, p_version: version, p_step: step, p_auto: auto }),
   extendTime: (code: string, version: number) =>
     rpc<void>('extend_time', { p_code: code, p_version: version }),
   endNow: (code: string, version: number) =>
@@ -175,24 +187,6 @@ export async function retry<T>(fn: () => Promise<T>): Promise<T> {
       if (n >= 4 || (e as { code?: string }).code === 'P0001') throw e
       await new Promise((r) => setTimeout(r, 400 * n))
     }
-  }
-}
-
-const codeKey = (room: string) => `${storagePrefix}rejoin:${room}`
-
-export function saveRejoinCode(room: string, value: string) {
-  try {
-    localStorage.setItem(codeKey(room), value)
-  } catch {
-    // 無痕模式可能不能寫入，不影響遊戲
-  }
-}
-
-export function loadRejoinCode(room: string): string | null {
-  try {
-    return localStorage.getItem(codeKey(room))
-  } catch {
-    return null
   }
 }
 

@@ -21,7 +21,7 @@ export function phaseTitle(view: RoomView): string {
     case 'guessing': return `${nth}，猜猜看`
     case 'reviewing': return `${nth}，${view.review?.mode === 'rejudge' ? '重判' : '公審'}`
     case 'summary': return `${nth}，本題總覽`
-    case 'replay': return `${nth}，目前排名`
+    case 'replay': return `${nth}，${view.replay ? '進化史' : '目前排名'}`
     case 'finished': return '抽禮物順序'
     default: return ''
   }
