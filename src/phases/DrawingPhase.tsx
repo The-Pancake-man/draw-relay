@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { DrawingBoard } from '../components/canvas/DrawingBoard'
 import { hasInk, type Stroke } from '../components/canvas/strokes'
 import { ErrorNote } from '../components/Notice'
 import { DoneList, phaseTitle, Timer } from '../components/Progress'
 import { useOnDeadline } from '../hooks/useCountdown'
-import { api, errorText, type RoomView, type Task } from '../lib/api'
+import { useDrawing } from '../hooks/useDrawing'
+import { api, errorText, retry, type RoomView, type Task } from '../lib/api'
 import { storagePrefix } from '../lib/supabase'
 
 type Props = { view: RoomView; refresh: () => Promise<void> }
@@ -95,48 +96,11 @@ function Draw({ view, task, stepId, refresh }: Props & { task: Task; stepId: str
   )
 }
 
-/** 網路不穩時多試幾次。資料庫明確拒絕（P0001）就不再試。 */
-async function retry<T>(fn: () => Promise<T>): Promise<T> {
-  for (let n = 1; ; n++) {
-    try {
-      return await fn()
-    } catch (e) {
-      if (n >= 4 || (e as { code?: string }).code === 'P0001') throw e
-      await new Promise((r) => setTimeout(r, 400 * n))
-    }
-  }
-}
-
 function SourceImage({ path }: { path: string }) {
-  const [url, setUrl] = useState<string | null>(null)
-  const [failed, setFailed] = useState(false)
+  const { url, failed, reload } = useDrawing(path)
   const [open, setOpen] = useState(true)
-  const [attempt, setAttempt] = useState(0)
 
-  useEffect(() => {
-    let stopped = false
-    let made: string | null = null
-    setFailed(false)
-    retry(() => api.downloadDrawing(path)).then(
-      (blob) => {
-        if (stopped) return
-        made = URL.createObjectURL(blob)
-        setUrl(made)
-      },
-      () => !stopped && setFailed(true),
-    )
-    return () => {
-      stopped = true
-      if (made) URL.revokeObjectURL(made)
-    }
-  }, [path, attempt])
-
-  if (failed)
-    return (
-      <p className="error">圖片載入失敗。
-        <button className="link" onClick={() => setAttempt(attempt + 1)}>再試一次</button>
-      </p>
-    )
+  if (failed) return <p className="error">圖片載入失敗。<button className="link" onClick={reload}>再試一次</button></p>
   if (!url) return <p>圖片載入中…</p>
   return (
     <>

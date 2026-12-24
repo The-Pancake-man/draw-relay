@@ -8,7 +8,47 @@ export interface PlayerInfo {
   nickname: string
   online: boolean
   active: boolean
+  /** 這個階段需要他動作 */
+  in_turn: boolean
   done: boolean
+}
+
+export type Verdict = 'correct' | 'half' | 'wrong' | 'skipped'
+
+export interface ChainInfo {
+  index: number
+  total: number
+  owner: string
+  image_path: string | null
+  /** 猜題結束後才會有 */
+  prompt: string | null
+}
+
+export interface ReviewInfo {
+  index: number
+  count: number
+  mode: 'sequential' | 'rejudge'
+  nickname: string
+  answer: string
+  elapsed_ms: number
+  verdict: Verdict | null
+}
+
+export interface ResultRow {
+  player_id: string
+  nickname: string
+  answer: string | null
+  elapsed_ms: number | null
+  verdict: Verdict
+  speed_rank: number | null
+  points: number
+}
+
+export interface StandingRow {
+  player_id: string
+  nickname: string
+  points: number
+  rank: number
 }
 
 /** 這一刻輪到自己做的事。資料庫只會回傳自己看得到的部分。 */
@@ -19,6 +59,8 @@ export interface Task {
   upload_prefix?: string
   prompt?: string
   image_path?: string
+  guess?: 'pending' | 'submitted' | 'skipped' | 'owner' | 'saw_prompt' | 'absent'
+  answer?: string | null
 }
 
 export interface RoomView {
@@ -27,11 +69,16 @@ export interface RoomView {
   version: number
   role: 'player' | 'judge' | 'guest'
   server_now: string
+  phase_starts_at: string | null
   phase_deadline: string | null
   advance_at: string | null
   round: number
   rounds: number
   task: Task | null
+  chain: ChainInfo | null
+  review: ReviewInfo | null
+  results: ResultRow[] | null
+  standings: StandingRow[] | null
   /** 伺服器時間減本機時間（毫秒），倒數以伺服器為準 */
   clock_offset: number
   expected_players: number
@@ -85,6 +132,19 @@ export const api = {
     if (error) throw error
     return data
   },
+  /** answer 傳 null 代表時間到還是空白 */
+  submitGuess: (code: string, chainIndex: number, answer: string | null) =>
+    rpc<void>('submit_guess', { p_code: code, p_chain_index: chainIndex, p_answer: answer }),
+  judge: (code: string, version: number, verdict: Verdict) =>
+    rpc<void>('judge_guess', { p_code: code, p_version: version, p_verdict: verdict }),
+  rejudge: (code: string, version: number, playerId: string) =>
+    rpc<void>('rejudge', { p_code: code, p_version: version, p_player_id: playerId }),
+  lockChain: (code: string, version: number) =>
+    rpc<void>('lock_chain', { p_code: code, p_version: version }),
+  unlockChain: (code: string, version: number) =>
+    rpc<void>('unlock_chain', { p_code: code, p_version: version }),
+  nextChain: (code: string, version: number) =>
+    rpc<void>('next_chain', { p_code: code, p_version: version }),
   extendTime: (code: string, version: number) =>
     rpc<void>('extend_time', { p_code: code, p_version: version }),
   endNow: (code: string, version: number) =>
@@ -104,6 +164,18 @@ export function errorText(e: unknown): string {
   if (err.code === 'PGRST202') return '資料庫還沒建立好，請到 SQL Editor 依序執行 supabase/migrations 裡的檔案。'
   if (/fetch|network|load failed/i.test(err.message ?? '')) return '連不上伺服器，請檢查網路。'
   return `發生錯誤：${err.message ?? '未知原因'}`
+}
+
+/** 網路不穩時多試幾次。資料庫明確拒絕（P0001）就不再試。 */
+export async function retry<T>(fn: () => Promise<T>): Promise<T> {
+  for (let n = 1; ; n++) {
+    try {
+      return await fn()
+    } catch (e) {
+      if (n >= 4 || (e as { code?: string }).code === 'P0001') throw e
+      await new Promise((r) => setTimeout(r, 400 * n))
+    }
+  }
 }
 
 const codeKey = (room: string) => `${storagePrefix}rejoin:${room}`

@@ -4,8 +4,11 @@ import { ErrorNote, OfflineBar, Page, RoomLoading } from '../components/Notice'
 import { useAction } from '../hooks/useAction'
 import { useRoomView } from '../hooks/useRoomView'
 import { useWakeLock } from '../hooks/useWakeLock'
+import { phaseTitle } from '../components/Progress'
 import { DrawingPhase } from '../phases/DrawingPhase'
+import { GuessPhase } from '../phases/GuessPhase'
 import { PromptPhase } from '../phases/PromptPhase'
+import { ResultTable, ReviewStage, Standings } from '../phases/Results'
 import { api, loadRejoinCode, saveRejoinCode, type RoomView } from '../lib/api'
 
 export function Player() {
@@ -33,10 +36,13 @@ export function Player() {
 function Playing({ view, refresh }: { view: RoomView; refresh: () => Promise<void> }) {
   if (view.phase === 'prompt') return <PromptPhase view={view} refresh={refresh} />
   if (view.phase === 'drawing') return <DrawingPhase view={view} refresh={refresh} />
+  if (view.phase === 'guessing') return <GuessPhase view={view} refresh={refresh} />
   return (
     <>
-      <h1>5 輪接龍完成！</h1>
-      <p>猜題會在下一步接上。</p>
+      <header className="phase-head"><h1>{phaseTitle(view)}</h1></header>
+      {view.phase === 'reviewing' && <ReviewStage view={view} />}
+      {view.phase === 'summary' && <ResultTable view={view} />}
+      {(view.phase === 'replay' || view.phase === 'finished') && <Standings view={view} />}
     </>
   )
 }

@@ -28,3 +28,16 @@ export function useOnDeadline(view: RoomView, fn: () => void) {
     return () => clearTimeout(timer)
   }, [view.phase_deadline])
 }
+
+/** 倒數「預備」結束了沒。全場依伺服器時間同時開始。 */
+export function useStarted(view: RoomView): boolean {
+  const ms = view.phase_starts_at
+    ? Date.parse(view.phase_starts_at) - (Date.now() + view.clock_offset) : 0
+  const [, tick] = useState(0)
+  useEffect(() => {
+    if (ms <= 0) return
+    const timer = setTimeout(() => tick((n) => n + 1), ms + 5)
+    return () => clearTimeout(timer)
+  })
+  return ms <= 0
+}

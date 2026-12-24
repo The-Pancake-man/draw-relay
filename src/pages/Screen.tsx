@@ -1,9 +1,12 @@
 import { QRCodeSVG } from 'qrcode.react'
 import { useParams } from 'react-router'
 import { OfflineBar, RoomLoading } from '../components/Notice'
+import { Drawing } from '../components/Drawing'
 import { DoneList, phaseTitle, Timer } from '../components/Progress'
+import { useStarted } from '../hooks/useCountdown'
 import { useRoomView } from '../hooks/useRoomView'
-import { inviteUrl } from '../lib/api'
+import { inviteUrl, type RoomView } from '../lib/api'
+import { ResultTable, ReviewStage, Standings } from '../phases/Results'
 
 /** 投影畫面：只顯示所有人都能看的內容 */
 export function Screen() {
@@ -11,14 +14,7 @@ export function Screen() {
   const { view, error } = useRoomView(code, 2000)
   if (!view) return <RoomLoading error={error} />
 
-  if (view.phase !== 'lobby')
-    return (
-      <main className="screen">
-        <OfflineBar error={error} />
-        <header className="phase-head"><h1>{phaseTitle(view)}</h1><Timer view={view} /></header>
-        {view.phase_deadline ? <DoneList view={view} /> : <p>準備猜題！</p>}
-      </main>
-    )
+  if (view.phase !== 'lobby') return <Playing view={view} error={error} />
 
   return (
     <main className="screen">
@@ -37,4 +33,27 @@ export function Screen() {
       </ul>
     </main>
   )
+}
+
+function Playing({ view, error }: { view: RoomView; error: string | null }) {
+  const started = useStarted(view)
+  return (
+      <main className="screen">
+        <OfflineBar error={error} />
+        <header className="phase-head"><h1>{phaseTitle(view)}</h1><Timer view={view} /></header>
+        {view.phase === 'guessing' ? (
+          <div className="stage">
+            <Drawing path={view.chain!.image_path} alt="最後一棒畫的圖" hidden={!started} />
+            <div>
+              <p className="label">出題者</p>
+              <p className="prompt">{view.chain!.owner}</p>
+              <DoneList view={view} />
+            </div>
+          </div>
+        ) : view.phase === 'reviewing' ? <ReviewStage view={view} />
+          : view.phase === 'summary' ? <ResultTable view={view} />
+            : view.standings ? <Standings view={view} />
+              : <DoneList view={view} />}
+      </main>
+    )
 }

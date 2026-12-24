@@ -47,7 +47,7 @@ button:disabled { cursor: default; }
 .name { flex: 1; min-width: 8rem; font-weight: 600; font-size: 1.125rem; }
 .note { flex-basis: 100%; margin: 0 0 0.5rem; }
 .note b { font-size: 1.375rem; letter-spacing: 0.1em; }
-.screen { min-height: 100dvh; padding: 3vmin 5vmin; font-size: clamp(1.125rem, 2.4vmin, 2rem); }
+.screen { min-height: 100dvh; padding: 3vmin 5vmin; font-size: clamp(1.125rem, 3vmin, 2.25rem); }
 .screen h1 { font-size: clamp(2rem, 6vmin, 4.5rem); }
 .screen-join { display: flex; flex-wrap: wrap; align-items: center; gap: 5vmin; }
 .screen-join p { margin: 0; }
@@ -84,3 +84,51 @@ button:disabled { cursor: default; }
 .board + .big { margin: 0.25rem 0 0; min-height: 3rem; }
 .screen .timer { font-size: 2.5em; min-width: 2.5em; }
 .screen .phase-head h1 { font-size: clamp(2rem, 6vmin, 4.5rem); }
+
+/* ── 猜題、評分、排名 ── */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.drawing { display: grid; place-items: center; width: min(100%, 56dvh); aspect-ratio: 1; margin: 0 auto 1rem; background: #fff; border-radius: 0.5rem; box-shadow: 0 0 0 1px #b9c8c0; overflow: hidden; }
+.drawing img { display: block; width: 100%; height: 100%; }
+.drawing p { margin: 0; padding: 1rem; text-align: center; }
+.ready { font-size: 2.5rem; font-weight: 800; }
+.guess-form { display: grid; grid-template-columns: 1fr auto; gap: 0.375rem 0.5rem; margin-bottom: 0.75rem; }
+.guess-form input { min-width: 0; }
+.guess-form .hint, .guess-form .error { grid-column: 1 / -1; }
+.label { margin: 0; color: #4d5c55; }
+.stage .prompt, .stage + .prompt, .label + .prompt { margin: 0 0 1rem; }
+.answer { padding: 0.875rem 1rem; margin-bottom: 1rem; background: #1d2b27; color: #fff; border-radius: 0.75rem; }
+.answer .label { color: #cfdad3; }
+.answer-text { margin: 0; font-size: 2rem; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.page .stage .drawing { width: min(100%, 38dvh); }
+.judge { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+.judge button { min-height: 4.5rem; font-size: 1.5rem; padding: 0; }
+.judge .half { background: #ffd43b; color: #1d2b27; }
+.judge .wrong { background: #b3321b; }
+.results, .standings { list-style: none; margin: 0 0 1rem; padding: 0; }
+.results li, .standings li { display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; padding: 0.375rem 0.5rem; border-bottom: 1px solid #cfdad3; }
+.mine { background: #fdf0d8; }
+.who { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.who small { display: block; color: #4d5c55; font-size: 0.9375em; }
+.verdict { flex: none; width: 4em; padding: 0.125rem 0; border-radius: 0.375rem; text-align: center; font-weight: 700; font-size: 0.9375em; }
+.verdict.correct { background: #14614a; color: #fff; }
+.verdict.half { background: #ffd43b; }
+.verdict.wrong { background: #f3cfc7; color: #7d2010; }
+.verdict.skipped { background: #dfe6e1; color: #4d5c55; }
+.points { min-width: 3.25em; text-align: right; font-weight: 800; font-size: 1.125em; font-variant-numeric: tabular-nums; }
+.rank { flex: none; width: 2.25rem; font-size: 1.5em; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
+.manage-box { margin-top: 2rem; }
+.manage-box summary { min-height: 2.75rem; cursor: pointer; color: #14614a; }
+.screen .stage { display: grid; grid-template-columns: auto 1fr; gap: 4vmin; align-items: start; }
+.screen .drawing { width: 74vmin; max-width: 50vw; margin: 0; }
+.screen .prompt { font-size: 2em; }
+.screen .answer-text { font-size: 2.75em; }
+.screen .results, .screen .standings { columns: 2; column-gap: 4vmin; }
+.screen .results li, .screen .standings li { break-inside: avoid; }
+@media (min-width: 40rem) {
+  .wide .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+}
+@media (max-width: 40rem) {
+  .screen .stage { display: block; }
+  .screen .drawing { max-width: 100%; margin-bottom: 1rem; }
+  .screen .results, .screen .standings { columns: 1; }
+}

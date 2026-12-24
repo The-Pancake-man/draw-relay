@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { ErrorNote, OfflineBar, Page, RoomLoading } from '../components/Notice'
-import { phaseTitle, Timer } from '../components/Progress'
+import { DoneList, phaseTitle, Timer } from '../components/Progress'
 import { useAction } from '../hooks/useAction'
 import { useRoomView } from '../hooks/useRoomView'
 import { api, inviteUrl, type PlayerInfo, type RoomView } from '../lib/api'
+import { ResultTable, ReviewStage, Standings } from '../phases/Results'
 import { ClaimForm } from './Host'
 
 export function HostRoom() {
@@ -73,37 +74,73 @@ function Lobby({ view, refresh }: Props) {
 
 function Started({ view, refresh }: Props) {
   const { busy, error, run } = useAction()
-  const active = view.players.filter((p) => p.active)
-  const reset = () => {
-    if (!confirm('回到大廳會清掉這一局的題目、畫作和分數。確定嗎？')) return
+  /** 每個操作都帶版本號，連點或兩台裝置同時按，只有第一下算數 */
+  const act = (fn: (code: string, version: number) => Promise<unknown>) => () =>
     void run(async () => {
-      await api.resetToLobby(view.code)
-      await refresh()
+      try {
+        await fn(view.code, view.version)
+      } finally {
+        await refresh()
+      }
     })
+  const reset = () => {
+    if (confirm('回到大廳會清掉這一局的題目、畫作和分數。確定嗎？')) act((code) => api.resetToLobby(code))()
   }
+  const last = view.chain ? view.chain.index + 1 === view.chain.total : false
+
   return (
     <>
       <header className="phase-head"><h2>{phaseTitle(view)}</h2><Timer view={view} /></header>
-      {view.phase_deadline ? (
+      <ErrorNote text={error} />
+
+      {view.phase_deadline && (
         <>
           <div className="row">
-            <button className="secondary" disabled={busy} onClick={() => void run(async () => {
-              await api.extendTime(view.code, view.version)
-              await refresh()
-            })}>延長 30 秒</button>
-            <button className="secondary" disabled={busy} onClick={() => void run(async () => {
-              await api.endNow(view.code, view.version)
-              await refresh()
-            })}>立即收卷</button>
+            <button className="secondary" disabled={busy} onClick={act(api.extendTime)}>延長 30 秒</button>
+            <button className="secondary" disabled={busy} onClick={act(api.endNow)}>立即收卷</button>
           </div>
-          <p>已交 {active.filter((p) => p.done).length} / {active.length}。全部交齊會自動進下一輪。</p>
+          <DoneList view={view} />
+          <p className="hint">全部交齊會自動往下走。</p>
         </>
-      ) : <p>猜題會在下一步接上。</p>}
-      <ul className="manage">
-        {view.players.map((p) => <PlayerRow key={p.id} p={p} code={view.code} refresh={refresh} playing />)}
-      </ul>
-      <button className="secondary" disabled={busy} onClick={reset}>結束這局，回到大廳</button>
-      <ErrorNote text={error} />
+      )}
+
+      {view.phase === 'reviewing' && (
+        <ReviewStage view={view}>
+          <div className="judge" key={view.version}>
+            <button className="correct" disabled={busy} onClick={act((c, v) => api.judge(c, v, 'correct'))}>對</button>
+            <button className="half" disabled={busy} onClick={act((c, v) => api.judge(c, v, 'half'))}>半對</button>
+            <button className="wrong" disabled={busy} onClick={act((c, v) => api.judge(c, v, 'wrong'))}>不對</button>
+          </div>
+        </ReviewStage>
+      )}
+
+      {view.phase === 'summary' && (
+        <>
+          <ResultTable view={view} action={(r) => r.answer !== null && (
+            <button className="link" disabled={busy}
+              onClick={act((c, v) => api.rejudge(c, v, r.player_id))}>重判</button>
+          )} />
+          <button className="big" disabled={busy} onClick={act(api.lockChain)}>鎖定並寫入總分</button>
+        </>
+      )}
+
+      {view.phase === 'replay' && (
+        <>
+          <button className="big" disabled={busy} onClick={act(api.nextChain)}>{last ? '公布最後排名' : '下一題'}</button>
+          <Standings view={view} />
+          <button className="link" disabled={busy} onClick={act(api.unlockChain)}>判錯了，解除鎖定回到總覽</button>
+        </>
+      )}
+
+      {view.phase === 'finished' && <Standings view={view} />}
+
+      <details open={view.phase === 'prompt' || view.phase === 'drawing' || undefined} className="manage-box">
+        <summary>玩家與房間管理</summary>
+        <ul className="manage">
+          {view.players.map((p) => <PlayerRow key={p.id} p={p} code={view.code} refresh={refresh} playing />)}
+        </ul>
+        <button className="secondary" disabled={busy} onClick={reset}>結束這局，回到大廳</button>
+      </details>
     </>
   )
 }
