@@ -88,25 +88,92 @@ export const Gift = ({ className, color = '#6fcfa8' }: { className?: string; col
   </Art>
 )
 
-const COLORS = ['#7fc8f0', '#6fcfa8', '#ffb45b', '#c3a6f2', '#ff9db0', '#d6dd62']
+/** 老鼠：梨子身材、尖鼻子、長尾巴 */
+const Mouse = ({ className, color }: { className?: string; color?: string }) => (
+  <Art className={className}>
+    <path d="M74 80q20 4 17-14-2-10-10-6" />
+    <path d="M40 88l-5 6h-7M60 88l5 6h7" />
+    <circle cx="23" cy="33" r="13" fill={color} /><circle cx="77" cy="33" r="13" fill={color} />
+    <circle cx="23" cy="33" r="5" fill="#fff" stroke="none" /><circle cx="77" cy="33" r="5" fill="#fff" stroke="none" />
+    <path d="M50 18c15 0 22 14 25 32 4 24-3 39-25 39S21 74 25 50c3-18 10-32 25-32z" fill={color} />
+    <path d="M38 88q-4-18 12-18t12 18z" fill="#fff" />
+    {dot(39, 44)}{dot(61, 44)}
+    <path d="M44 53q6-4 12 0l-6 7z" fill="#ff7a6b" />
+    <path d="M34 55l-15-2M34 60l-14 4M66 55l15-2M66 60l14 4" />
+  </Art>
+)
 
-/** 每位玩家固定分到一個角色和顏色 */
-export function Avatar({ id }: { id: string }) {
+/** 兔子：一隻耳朵豎著、一隻折下來，圍著圍巾 */
+const Rabbit = ({ className, color }: { className?: string; color?: string }) => (
+  <Art className={className}>
+    <path d="M38 88l-5 6h-8M62 88l5 6h8" />
+    <circle cx="78" cy="80" r="7" fill="#fff" />
+    <path d="M31 70h38l5 13q0 6-6 6H32q-6 0-6-6z" fill={color} />
+    <path d="M33 40C24 24 23 5 32 4s15 16 14 34z" fill={color} />
+    <path d="M35 31c-3-9-4-18-2-19s6 9 6 18z" fill="#fff" stroke="none" />
+    <path d="M54 38c-1-16 3-29 12-30 6 0 9 4 9 8 11-1 17 5 15 12-3 8-15 5-19-2-2 6-5 10-9 14z" fill={color} />
+    <path d="M75 16q-5 3-4 10" />
+    <path d="M50 32c17 0 27 8 27 21S67 73 50 73 23 66 23 53s10-21 27-21z" fill={color} />
+    <path d="M28 69q22 9 44 0v8q-22 9-44 0z" fill="#ffcb3d" />
+    {dot(37, 51)}{dot(63, 51)}
+    <path d="M47 54h6l-3 3zM42 60q4 3 8-1 4 4 8 1" />
+    <path d="M46.5 62v6h7v-6" fill="#fff" />
+  </Art>
+)
+
+/** 狗狗：圓臉小立耳、白臉頰、豆豆眉、捲尾巴，戴著鈴鐺項圈 */
+const Dog = ({ className, color }: { className?: string; color?: string }) => (
+  <Art className={className}>
+    <path d="M71 82c14 2 20-8 15-15-5-6-14-1-11 5" fill={color} />
+    <path d="M39 88l-5 6h-7M61 88l5 6h7" />
+    <path d="M32 66h36l4 16q0 7-7 7H35q-7 0-7-7z" fill={color} />
+    <path d="M22 37L25 14q1-4 5-2l15 11M78 37l-3-23q-1-4-5-2L55 23" fill={color} />
+    <path d="M50 20c21 0 32 12 32 28S70 72 50 72 18 64 18 48s11-28 32-28z" fill={color} />
+    <path d="M50 49c5-6 15-5 21-1 5 3 7 6 8 9-5 9-16 13.2-29 13.200S26 66 21 57c1-3 3-6 8-9 6-4 16-5 21 1z" fill="#fff" stroke="none" />
+    <path d="M30 71q20 6 40 0" stroke="#ff7a6b" strokeWidth="6" />
+    <circle cx="50" cy="77" r="4.5" fill="#ffcb3d" strokeWidth="2.5" />
+    <ellipse cx="38" cy="35" rx="3.6" ry="2.6" fill="#fff" stroke="none" />
+    <ellipse cx="62" cy="35" rx="3.6" ry="2.6" fill="#fff" stroke="none" />
+    {dot(37, 46, 3)}{dot(63, 46, 3)}
+    <path d="M46.5 51.500h7l-3.5 3.500z" fill={INK} />
+    <path d="M43 58q3.5 4 7 0 3.5 4 7 0" />
+  </Art>
+)
+
+const ClockFriend = ({ className, color }: { className?: string; color?: string }) => (
+  <Art className={className}>
+    <path d="M40 82l-6 11h-7M60 82l7 10h7" />
+    <path d="M20 32a14 13 0 0 1 22-14zM80 32a14 13 0 0 0-22-14z" fill="#ffcb3d" />
+    <circle cx="50" cy="52" r="33" fill={color} /><circle cx="50" cy="52" r="24" fill="#fff" />
+    {dot(41, 50)}{dot(59, 50)}<path d="M45 59q5 5 10 0" />
+  </Art>
+)
+
+// 順序和代號要和資料庫 0006_avatars.sql 的檢查規則一致
+export const KINDS = [
+  ['clock', '鬧鐘', ClockFriend], ['crayon', '蠟筆', Crayon], ['gift', '禮物', Gift],
+  ['mouse', '老鼠', Mouse], ['rabbit', '兔子', Rabbit], ['dog', '狗狗', Dog],
+] as const
+export const COLORS = [
+  ['#7fc8f0', '藍'], ['#6fcfa8', '綠'], ['#ffb45b', '橘'],
+  ['#c3a6f2', '紫'], ['#ff9db0', '粉紅'], ['#d6dd62', '黃綠'],
+] as const
+
+/** 玩家選的角色；還沒選就依 id 自動分配，每次結果都一樣 */
+export function resolveAvatar(id: string, avatar?: string | null) {
+  const [kind, color] = avatar?.split('-') ?? []
+  const picked = KINDS.findIndex(([name]) => name === kind)
+  if (picked >= 0 && COLORS[Number(color)]) return { kind: picked, color: Number(color) }
   let n = 2166136261
   for (const c of id) n = Math.imul(n ^ c.charCodeAt(0), 16777619)
   n = (n ^ (n >>> 15)) >>> 0
-  const color = COLORS[n % COLORS.length]!
-  const kind = Math.floor(n / COLORS.length) % 3
-  if (kind === 0) return <Crayon className="avatar" color={color} />
-  if (kind === 1) return <Gift className="avatar" color={color} />
-  return (
-    <Art className="avatar">
-      <path d="M40 82l-6 11h-7M60 82l7 10h7" />
-      <path d="M20 32a14 13 0 0 1 22-14zM80 32a14 13 0 0 0-22-14z" fill="#ffcb3d" />
-      <circle cx="50" cy="52" r="33" fill={color} /><circle cx="50" cy="52" r="24" fill="#fff" />
-      {dot(41, 50)}{dot(59, 50)}<path d="M45 59q5 5 10 0" />
-    </Art>
-  )
+  return { kind: Math.floor(n / COLORS.length) % KINDS.length, color: n % COLORS.length }
+}
+
+export function Avatar({ id, avatar }: { id: string; avatar?: string | null }) {
+  const { kind, color } = resolveAvatar(id, avatar)
+  const Character = KINDS[kind]![2]
+  return <Character className="avatar" color={COLORS[color]![0]} />
 }
 
 /** 首頁主視覺：一眼看懂這個遊戲在玩什麼 */

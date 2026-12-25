@@ -31,7 +31,7 @@ export function Screen() {
         </div>
       </div>
       <ul className="players">
-        {view.players.map((p) => <li key={p.id} className={p.online ? '' : 'away'}><Avatar id={p.id} />{p.nickname}</li>)}
+        {view.players.map((p) => <li key={p.id} className={p.online ? '' : 'away'}><Avatar id={p.id} avatar={p.avatar} />{p.nickname}</li>)}
       </ul>
     </main>
   )

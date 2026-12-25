@@ -42,7 +42,7 @@ export function DoneList({ view }: { view: RoomView }) {
       <p>已交 {waiting.filter((p) => p.done).length} / {waiting.length}</p>
       <ul className="players">
         {waiting.map((p) => (
-          <li key={p.id} className={p.done ? 'done' : 'waiting'}><Avatar id={p.id} />{p.nickname}{p.done && <i>✓</i>}</li>
+          <li key={p.id} className={p.done ? 'done' : 'waiting'}><Avatar id={p.id} avatar={p.avatar} />{p.nickname}{p.done && <i>✓</i>}</li>
         ))}
       </ul>
     </>

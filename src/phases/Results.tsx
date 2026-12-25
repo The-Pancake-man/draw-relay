@@ -104,7 +104,7 @@ export function Standings({ view }: { view: RoomView }) {
       {view.standings!.map((s) => (
         <li key={s.player_id} className={s.player_id === view.me?.id ? 'mine' : ''}>
           <span className={`rank r${s.rank}`}>{s.rank}</span>
-          <Avatar id={s.player_id} />
+          <Avatar id={s.player_id} avatar={view.players.find((p) => p.id === s.player_id)?.avatar} />
           <span className="who"><b>{s.nickname}</b></span>
           <span className="points">{s.points} 分</span>
         </li>

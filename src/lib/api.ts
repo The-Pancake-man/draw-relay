@@ -8,6 +8,8 @@ export interface PlayerInfo {
   nickname: string
   online: boolean
   active: boolean
+  /** 例如 rabbit-3，還沒選過就是 null */
+  avatar?: string | null
   /** 這個階段需要他動作 */
   in_turn: boolean
   /** 只有裁判拿得到。null 代表舊玩家，要重新產生 */
@@ -120,6 +122,8 @@ export const api = {
     rpc<void>('remove_player', { p_code: code, p_player_id: playerId }),
   startGame: (code: string, version: number) =>
     rpc<void>('start_game', { p_code: code, p_version: version }),
+  setAvatar: (code: string, avatar: string) =>
+    rpc<void>('set_avatar', { p_code: code, p_avatar: avatar }),
   submitPrompt: (code: string, prompt: string) =>
     rpc<void>('submit_prompt', { p_code: code, p_prompt: prompt }),
   /** path 傳 null 代表交白卷 */

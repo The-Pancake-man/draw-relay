@@ -171,7 +171,7 @@ function PlayerRow({ p, code, refresh, canRemove, playing }: {
   const { busy, error, run } = useAction()
   return (
     <li>
-      <Avatar id={p.id} />
+      <Avatar id={p.id} avatar={p.avatar} />
       <span className={p.online && p.active ? 'name' : 'name away'}>
         {playing && p.active && p.done && '✓ '}{p.nickname}
         {!p.active ? '（已離場）' : !p.online && '（離線）'}

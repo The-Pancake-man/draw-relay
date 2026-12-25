@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useParams } from 'react-router'
 import { Avatar, Crayon, Gift } from '../art/Mascots'
+import { AvatarPicker } from '../components/AvatarPicker'
 import { ErrorNote, OfflineBar, Page, RoomLoading } from '../components/Notice'
 import { useAction } from '../hooks/useAction'
 import { useRoomView } from '../hooks/useRoomView'
@@ -27,7 +28,7 @@ export function Player() {
       ) : view.role === 'guest' ? (
         <JoinForm view={view} onDone={refresh} />
       ) : view.phase === 'lobby' ? (
-        <Waiting view={view} />
+        <Waiting view={view} refresh={refresh} />
       ) : (
         <Playing view={view} refresh={refresh} />
       )}
@@ -116,14 +117,16 @@ function JoinForm({ view, onDone }: { view: RoomView; onDone: () => Promise<void
   )
 }
 
-function Waiting({ view }: { view: RoomView }) {
+function Waiting({ view, refresh }: { view: RoomView; refresh: () => Promise<void> }) {
+  const me = view.players.find((p) => p.id === view.me?.id)
   const rejoinCode = view.me?.rejoin_code
   return (
     <>
       <header className="hello">
-        <Avatar id={view.me!.id} />
+        <Avatar id={view.me!.id} avatar={me?.avatar} />
         <h1>{view.me?.nickname}，你已加入</h1>
       </header>
+      <AvatarPicker view={view} refresh={refresh} />
       {rejoinCode && (
         <div className="card code-card">
           <p>你的重連碼<br /><small>換手機或瀏覽器時用得到，請截圖</small></p>
@@ -134,7 +137,7 @@ function Waiting({ view }: { view: RoomView }) {
       <ul className="players">
         {view.players.map((p) => (
           <li key={p.id} className={p.online ? '' : 'away'}>
-            <Avatar id={p.id} />{p.nickname}{p.id === view.me?.id && '（你）'}
+            <Avatar id={p.id} avatar={p.avatar} />{p.nickname}{p.id === view.me?.id && '（你）'}
           </li>
         ))}
       </ul>
