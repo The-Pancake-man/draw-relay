@@ -1,13 +1,13 @@
 import { Art, dot } from './Mascots'
 
 /** 馴鹿，圍著聖誕紅圍巾 */
-export const Reindeer = ({ className }: { className?: string }) => (
+export const Reindeer = ({ className, color = '#c98d5e' }: { className?: string; color?: string }) => (
   <Art className={className}>
     <path d="M36 30C24 27 19 17 21 6M23 18l-10-3M29 26l-2-12M64 30c12-3 17-13 15-24M77 18l10-3M71 26l2-12" />
     <path d="M39 88l-4 6h-7M61 88l4 6h7" />
-    <path d="M32 66h36l4 16q0 7-7 7H35q-7 0-7-7z" fill="#c98d5e" />
-    <path d="M30 39Q18 32 12 40q4 10 18 8zM70 39q12-7 18 1-4 10-18 8z" fill="#c98d5e" />
-    <path d="M50 25c15 0 22 9 22 21S65 72 50 72 28 58 28 46s7-21 22-21z" fill="#c98d5e" />
+    <path d="M32 66h36l4 16q0 7-7 7H35q-7 0-7-7z" fill={color} />
+    <path d="M30 39Q18 32 12 40q4 10 18 8zM70 39q12-7 18 1-4 10-18 8z" fill={color} />
+    <path d="M50 25c15 0 22 9 22 21S65 72 50 72 28 58 28 46s7-21 22-21z" fill={color} />
     <path d="M50 50c10 0 15 5 15 11s-6 11-15 11-15-5-15-11 5-11 15-11z" fill="#f6e2cd" />
     <path d="M30 73q20 8 40 0" stroke="#ff7a6b" strokeWidth="7" />
     <path d="M61 75l3 11" stroke="#ff7a6b" strokeWidth="7" />
@@ -34,12 +34,13 @@ export const Santa = ({ className }: { className?: string }) => (
   </Art>
 )
 
-export const Snowman = ({ className }: { className?: string }) => (
+/** 雪人，帽子和圍巾會跟著換顏色 */
+export const Snowman = ({ className, color }: { className?: string; color?: string }) => (
   <Art className={className}>
     <path d="M27 63L10 52M13 60l-1-8M73 63l17-13M86 58l1-8" />
     <circle cx="50" cy="71" r="23" fill="#fff" /><circle cx="50" cy="38" r="18" fill="#fff" />
-    <path d="M36 22l2-15h24l2 15M29 23h42" fill="#55547a" />
-    <path d="M34 51q16 9 32 0v7q-16 8-32 0z" fill="#6fcfa8" />
+    <path d="M36 22l2-15h24l2 15M29 23h42" fill={color ?? '#55547a'} />
+    <path d="M34 51q16 9 32 0v7q-16 8-32 0z" fill={color ?? '#6fcfa8'} />
     {dot(43, 35)}{dot(57, 35)}{dot(50, 70)}{dot(50, 81)}
     <path d="M50 40l12 4-12 2z" fill="#ffb45b" strokeWidth="2.5" />
   </Art>

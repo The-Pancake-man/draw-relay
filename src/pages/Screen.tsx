@@ -1,6 +1,7 @@
 import { QRCodeSVG } from 'qrcode.react'
 import { useParams } from 'react-router'
-import { Avatar, DriftStrip } from '../art/Mascots'
+import { Avatar } from '../art/Avatar'
+import { DriftStrip } from '../art/Mascots'
 import { Tree } from '../art/Winter'
 import { OfflineBar, RoomLoading } from '../components/Notice'
 import { Drawing } from '../components/Drawing'

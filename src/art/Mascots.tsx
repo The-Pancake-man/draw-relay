@@ -15,6 +15,27 @@ export function Art({ children, className, label }: { children: ReactNode; class
 
 export const dot = (x: number, y: number, r = 2.8) => <circle cx={x} cy={y} r={r} fill={INK} stroke="none" />
 
+const catBody = (color: string) => (
+  <>
+    <path d="M84 62q14-6 9-22" />
+    <path d="M28 78v13M42 81v12M60 81v12M74 77v14" />
+    <path d="M20 40L16 13l20 13q13-4 27 0l19-14-2 28c9 23-3 43-31 43S11 64 20 40z" fill={color} />
+    {dot(37, 48, 3.6)}{dot(62, 47, 3.6)}
+    <path d="M44 57q3 4 6 0 3 4 6 0M12 52l13 2M12 63l13-3M88 50l-13 4" />
+  </>
+)
+
+const monsterBody = (color: string) => (
+  <>
+    <path d="M41 84l-4 10h-8M58 84l5 9h8" />
+    <path d="M50 21q-3-9 6-13" /><circle cx="58" cy="7" r="4" fill="#ffcb3d" />
+    <path d="M47 20c22-4 30 11 29 25 0 8 9 13 7 24-3 14-18 17-35 17S17 81 17 67c0-10 8-13 8-23 0-12 8-21 22-24z" fill={color} />
+    <circle cx="42" cy="44" r="10" fill="#fff" /><circle cx="64" cy="41" r="6" fill="#fff" />
+    {dot(44, 46, 3.6)}{dot(64, 42, 2.4)}
+    <path d="M38 65q13 11 27-3M46 69v6" />
+  </>
+)
+
 /** 同一個鬧鐘被重畫五次，越畫越走鐘 */
 const DRIFT: ReactNode[] = [
   <>
@@ -44,21 +65,8 @@ const DRIFT: ReactNode[] = [
     {dot(39, 53, 3.4)}{dot(61, 52, 3.4)}
     <path d="M44 62q3 4 6 0 3 4 6 0" />
   </>,
-  <>
-    <path d="M84 62q14-6 9-22" />
-    <path d="M28 78v13M42 81v12M60 81v12M74 77v14" />
-    <path d="M20 40L16 13l20 13q13-4 27 0l19-14-2 28c9 23-3 43-31 43S11 64 20 40z" fill="#ffb45b" />
-    {dot(37, 48, 3.6)}{dot(62, 47, 3.6)}
-    <path d="M44 57q3 4 6 0 3 4 6 0M12 52l13 2M12 63l13-3M88 50l-13 4" />
-  </>,
-  <>
-    <path d="M41 84l-4 10h-8M58 84l5 9h8" />
-    <path d="M50 21q-3-9 6-13" /><circle cx="58" cy="7" r="4" fill="#ffcb3d" />
-    <path d="M47 20c22-4 30 11 29 25 0 8 9 13 7 24-3 14-18 17-35 17S17 81 17 67c0-10 8-13 8-23 0-12 8-21 22-24z" fill="#7fc8f0" />
-    <circle cx="42" cy="44" r="10" fill="#fff" /><circle cx="64" cy="41" r="6" fill="#fff" />
-    {dot(44, 46, 3.6)}{dot(64, 42, 2.4)}
-    <path d="M38 65q13 11 27-3M46 69v6" />
-  </>,
+  catBody('#ffb45b'),
+  monsterBody('#7fc8f0'),
 ]
 
 export const Clock = ({ stage = 0, className, label }: { stage?: number; className?: string; label?: string }) => (
@@ -89,7 +97,7 @@ export const Gift = ({ className, color = '#6fcfa8' }: { className?: string; col
 )
 
 /** 老鼠：梨子身材、尖鼻子、長尾巴 */
-const Mouse = ({ className, color }: { className?: string; color?: string }) => (
+export const Mouse = ({ className, color }: { className?: string; color?: string }) => (
   <Art className={className}>
     <path d="M74 80q20 4 17-14-2-10-10-6" />
     <path d="M40 88l-5 6h-7M60 88l5 6h7" />
@@ -104,7 +112,7 @@ const Mouse = ({ className, color }: { className?: string; color?: string }) => 
 )
 
 /** 兔子：一隻耳朵豎著、一隻折下來，圍著圍巾 */
-const Rabbit = ({ className, color }: { className?: string; color?: string }) => (
+export const Rabbit = ({ className, color }: { className?: string; color?: string }) => (
   <Art className={className}>
     <path d="M38 88l-5 6h-8M62 88l5 6h8" />
     <circle cx="78" cy="80" r="7" fill="#fff" />
@@ -122,7 +130,7 @@ const Rabbit = ({ className, color }: { className?: string; color?: string }) =>
 )
 
 /** 狗狗：圓臉小立耳、白臉頰、豆豆眉、捲尾巴，戴著鈴鐺項圈 */
-const Dog = ({ className, color }: { className?: string; color?: string }) => (
+export const Dog = ({ className, color }: { className?: string; color?: string }) => (
   <Art className={className}>
     <path d="M71 82c14 2 20-8 15-15-5-6-14-1-11 5" fill={color} />
     <path d="M39 88l-5 6h-7M61 88l5 6h7" />
@@ -140,7 +148,7 @@ const Dog = ({ className, color }: { className?: string; color?: string }) => (
   </Art>
 )
 
-const ClockFriend = ({ className, color }: { className?: string; color?: string }) => (
+export const ClockFriend = ({ className, color }: { className?: string; color?: string }) => (
   <Art className={className}>
     <path d="M40 82l-6 11h-7M60 82l7 10h7" />
     <path d="M20 32a14 13 0 0 1 22-14zM80 32a14 13 0 0 0-22-14z" fill="#ffcb3d" />
@@ -149,32 +157,13 @@ const ClockFriend = ({ className, color }: { className?: string; color?: string 
   </Art>
 )
 
-// 順序和代號要和資料庫 0006_avatars.sql 的檢查規則一致
-export const KINDS = [
-  ['clock', '鬧鐘', ClockFriend], ['crayon', '蠟筆', Crayon], ['gift', '禮物', Gift],
-  ['mouse', '老鼠', Mouse], ['rabbit', '兔子', Rabbit], ['dog', '狗狗', Dog],
-] as const
-export const COLORS = [
-  ['#7fc8f0', '藍'], ['#6fcfa8', '綠'], ['#ffb45b', '橘'],
-  ['#c3a6f2', '紫'], ['#ff9db0', '粉紅'], ['#d3d9e0', '淺灰'],
-] as const
+export const Cat = ({ className, color = '#ffb45b' }: { className?: string; color?: string }) => (
+  <Art className={className}>{catBody(color)}</Art>
+)
 
-/** 玩家選的角色；還沒選就依 id 自動分配，每次結果都一樣 */
-export function resolveAvatar(id: string, avatar?: string | null) {
-  const [kind, color] = avatar?.split('-') ?? []
-  const picked = KINDS.findIndex(([name]) => name === kind)
-  if (picked >= 0 && COLORS[Number(color)]) return { kind: picked, color: Number(color) }
-  let n = 2166136261
-  for (const c of id) n = Math.imul(n ^ c.charCodeAt(0), 16777619)
-  n = (n ^ (n >>> 15)) >>> 0
-  return { kind: Math.floor(n / COLORS.length) % KINDS.length, color: n % COLORS.length }
-}
-
-export function Avatar({ id, avatar }: { id: string; avatar?: string | null }) {
-  const { kind, color } = resolveAvatar(id, avatar)
-  const Character = KINDS[kind]![2]
-  return <Character className="avatar" color={COLORS[color]![0]} />
-}
+export const Monster = ({ className, color = '#7fc8f0' }: { className?: string; color?: string }) => (
+  <Art className={className}>{monsterBody(color)}</Art>
+)
 
 /** 首頁主視覺：一眼看懂這個遊戲在玩什麼 */
 export const DriftStrip = () => (

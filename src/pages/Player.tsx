@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useParams } from 'react-router'
-import { Avatar } from '../art/Mascots'
+import { Avatar } from '../art/Avatar'
 import { Reindeer, Santa } from '../art/Winter'
 import { AvatarPicker } from '../components/AvatarPicker'
 import { ErrorNote, OfflineBar, Page, RoomLoading } from '../components/Notice'
@@ -130,7 +130,7 @@ function Waiting({ view, refresh }: { view: RoomView; refresh: () => Promise<voi
       <AvatarPicker view={view} refresh={refresh} />
       {rejoinCode && (
         <div className="card code-card">
-          <p>你的重連碼<br /><small>換手機或瀏覽器時用得到，請截圖</small></p>
+          <p>你的重連碼<br /><small>換手機時用得到，請截圖</small></p>
           <p className="big-code">{rejoinCode}</p>
         </div>
       )}

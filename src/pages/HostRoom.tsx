@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
-import { Avatar } from '../art/Mascots'
+import { Avatar } from '../art/Avatar'
 import { ErrorNote, OfflineBar, Page, RoomLoading } from '../components/Notice'
 import { DoneList, phaseTitle, Timer } from '../components/Progress'
 import { useAction } from '../hooks/useAction'

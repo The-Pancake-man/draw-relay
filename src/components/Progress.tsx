@@ -1,4 +1,4 @@
-import { Avatar } from '../art/Mascots'
+import { Avatar } from '../art/Avatar'
 import { useCountdown, useStarted } from '../hooks/useCountdown'
 import type { RoomView } from '../lib/api'
 

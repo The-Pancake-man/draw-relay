@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Avatar } from '../art/Mascots'
+import { Avatar } from '../art/Avatar'
 import { Drawing } from '../components/Drawing'
 import type { ResultRow, RoomView, Verdict } from '../lib/api'
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { COLORS, KINDS, resolveAvatar } from '../art/Mascots'
+import { COLORS, KINDS, resolveAvatar } from '../art/Avatar'
 import { useAction } from '../hooks/useAction'
 import { api, type RoomView } from '../lib/api'
 import { ErrorNote } from './Notice'

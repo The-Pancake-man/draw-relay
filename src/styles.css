@@ -119,9 +119,9 @@ button:disabled { color: #6d6c8b; background: #e6f1f7; border-color: #9fb4c4; bo
 .picker p { margin-bottom: 0.5rem; }
 .picker button { box-shadow: none; }
 .picker button:active { transform: none; }
-.kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.375rem; }
+.kinds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.25rem; }
 .kinds button { flex-direction: column; gap: 0; min-height: 0; padding: 0.375rem 0; font-size: 1rem; font-weight: 400; background: none; border-color: transparent; }
-.kinds .art { width: 4rem; height: 4rem; }
+.kinds .art { width: 100%; max-width: 3.75rem; height: auto; aspect-ratio: 1; }
 .kinds button[aria-pressed='true'] { color: var(--ink); background: #fff0c4; border-color: var(--ink); }
 .hues { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 0.5rem; }
 .hues button { min-height: 2.75rem; padding: 0; background: none; border: 0; }
