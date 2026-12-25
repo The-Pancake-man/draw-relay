@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Clock } from '../art/Mascots'
+import { Santa } from '../art/Winter'
 import { ErrorNote, Page } from '../components/Notice'
 import { useAction } from '../hooks/useAction'
 import { api } from '../lib/api'
@@ -21,7 +21,7 @@ export function Host() {
 
   return (
     <Page>
-      <header className="hello"><Clock /><h1>裁判控場</h1></header>
+      <header className="hello"><Santa /><h1>裁判控場</h1></header>
       <form onSubmit={create} className="stack sheet">
         <h2>建立新房間</h2>
         <label htmlFor="new-pin">設定裁判 PIN（6 位數字）</label>

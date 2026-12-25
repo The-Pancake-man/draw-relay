@@ -6,12 +6,14 @@ import { Player } from './pages/Player'
 import { Host } from './pages/Host'
 import { HostRoom } from './pages/HostRoom'
 import { Screen } from './pages/Screen'
+import { Winter } from './art/Winter'
 import { configProblem } from './lib/supabase'
 import '@fontsource/huninn'
 import './styles.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <Winter />
     {configProblem ? (
       <main className="page">
         <h1>還差一步設定</h1>

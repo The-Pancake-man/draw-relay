@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useParams } from 'react-router'
-import { Avatar, Crayon, Gift } from '../art/Mascots'
+import { Avatar } from '../art/Mascots'
+import { Reindeer, Santa } from '../art/Winter'
 import { AvatarPicker } from '../components/AvatarPicker'
 import { ErrorNote, OfflineBar, Page, RoomLoading } from '../components/Notice'
 import { useAction } from '../hooks/useAction'
@@ -58,7 +59,7 @@ function FinalNote({ view }: { view: RoomView }) {
   const tied = view.standings!.filter((s) => s.rank === mine.rank).length > 1
   return (
     <p className="card note-card">
-      <Gift />
+      <Santa />
       <span>你是第 <b>{mine.rank}</b> 名！<br />{tied ? '有人跟你同名次，誰先抽你們自己喬。' : '照名次抽禮物。'}</span>
     </p>
   )
@@ -87,7 +88,7 @@ function JoinForm({ view, onDone }: { view: RoomView; onDone: () => Promise<void
   return (
     <>
       <header className="hello">
-        <Crayon />
+        <Reindeer />
         <h1>{useCode ? '回到座位' : '加入遊戲'}</h1>
       </header>
       {started && <p>遊戲已經開始。用原本的暱稱和重連碼回到座位，忘記重連碼可以問裁判。</p>}

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 const INK = '#2b2a4c'
 const line = { stroke: INK, strokeWidth: 3.5, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 
-function Art({ children, className, label }: { children: ReactNode; className?: string; label?: string }) {
+export function Art({ children, className, label }: { children: ReactNode; className?: string; label?: string }) {
   return (
     <svg viewBox="0 0 100 100" className={className ? `art ${className}` : 'art'} fill="none"
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })} {...line}>
@@ -13,7 +13,7 @@ function Art({ children, className, label }: { children: ReactNode; className?: 
   )
 }
 
-const dot = (x: number, y: number, r = 2.8) => <circle cx={x} cy={y} r={r} fill={INK} stroke="none" />
+export const dot = (x: number, y: number, r = 2.8) => <circle cx={x} cy={y} r={r} fill={INK} stroke="none" />
 
 /** 同一個鬧鐘被重畫五次，越畫越走鐘 */
 const DRIFT: ReactNode[] = [
@@ -156,7 +156,7 @@ export const KINDS = [
 ] as const
 export const COLORS = [
   ['#7fc8f0', '藍'], ['#6fcfa8', '綠'], ['#ffb45b', '橘'],
-  ['#c3a6f2', '紫'], ['#ff9db0', '粉紅'], ['#d6dd62', '黃綠'],
+  ['#c3a6f2', '紫'], ['#ff9db0', '粉紅'], ['#d3d9e0', '淺灰'],
 ] as const
 
 /** 玩家選的角色；還沒選就依 id 自動分配，每次結果都一樣 */

@@ -1,6 +1,7 @@
 import { QRCodeSVG } from 'qrcode.react'
 import { useParams } from 'react-router'
-import { Avatar, Clock, Crayon, DriftStrip } from '../art/Mascots'
+import { Avatar, DriftStrip } from '../art/Mascots'
+import { Tree } from '../art/Winter'
 import { OfflineBar, RoomLoading } from '../components/Notice'
 import { Drawing } from '../components/Drawing'
 import { DoneList, phaseTitle, Timer } from '../components/Progress'
@@ -39,6 +40,7 @@ export function Screen() {
 
 function Playing({ view, error }: { view: RoomView; error: string | null }) {
   const started = useStarted(view)
+  const turn = view.players.filter((p) => p.in_turn)
   return (
       <main className="screen">
         <OfflineBar error={error} />
@@ -57,7 +59,7 @@ function Playing({ view, error }: { view: RoomView; error: string | null }) {
             : view.replay ? <EvolutionWall view={view} /> : view.standings ? <Standings view={view} />
               : (
                 <div className="stage waiting-stage">
-                  {view.phase === 'prompt' ? <Crayon /> : <Clock stage={Math.min(Math.max(view.round, 1), 5) - 1} />}
+                  <Tree lit={turn.filter((p) => p.done).length} total={turn.length} />
                   <div><DoneList view={view} /></div>
                 </div>
               )}
