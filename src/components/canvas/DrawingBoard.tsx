@@ -77,21 +77,26 @@ export function DrawingBoard({ canvasRef, strokes, onChange, disabled }: Props) 
       <canvas ref={canvasRef} width={SIZE} height={SIZE} aria-label="畫布"
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
         onContextMenu={(e) => e.preventDefault()} />
-      <div className="tools" role="group" aria-label="顏色">
+      <div className="crayons" role="group" aria-label="顏色">
         {COLORS.map(([value, name]) => (
-          <button key={value} className="swatch" aria-label={name} aria-pressed={color === value}
-            onClick={() => setColor(value)}><i style={{ background: value }} /></button>
+          <button key={value} aria-label={name} aria-pressed={color === value} onClick={() => setColor(value)}>
+            <svg viewBox="0 0 30 64" aria-hidden="true">
+              <path fill={value} d="M9 21L13 4q2-2 4 0l4 17z" />
+              <path fill={value} d="M4 24q0-3 3-3h16q3 0 3 3v44H4z" />
+              <path className="band" d="M4 33h22" />
+            </svg>
+          </button>
         ))}
-        <button className="tool" aria-pressed={color === ERASER} onClick={() => setColor(ERASER)}>橡皮擦</button>
       </div>
-      <div className="tools" role="group" aria-label="筆刷與復原">
+      <div className="tools" role="group" aria-label="筆刷、橡皮擦與復原">
         {WIDTHS.map(([value, name]) => (
           <button key={value} className="swatch" aria-label={name} aria-pressed={width === value}
             onClick={() => setWidth(value)}>
-            <i className="dot" style={{ width: 4 + value / 3, height: 4 + value / 3 }} />
+            <i style={{ width: 4 + value / 3, height: 4 + value / 3 }} />
           </button>
         ))}
         <span className="spacer" />
+        <button className="tool" aria-pressed={color === ERASER} onClick={() => setColor(ERASER)}>橡皮擦</button>
         <button className="tool" disabled={disabled} onClick={undo}>復原</button>
         <button className="tool" disabled={disabled} onClick={clear}>清除</button>
       </div>

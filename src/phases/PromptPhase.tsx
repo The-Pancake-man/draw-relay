@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
+import { Gift } from '../art/Mascots'
 import { ErrorNote } from '../components/Notice'
 import { DoneList, Timer } from '../components/Progress'
 import { useAction } from '../hooks/useAction'
@@ -29,7 +30,7 @@ export function PromptPhase({ view, refresh }: { view: RoomView; refresh: () => 
     <>
       <header className="phase-head"><h1>出一個題目</h1><Timer view={view} /></header>
       {showForm ? (
-        <form className="stack" onSubmit={(e: FormEvent) => { e.preventDefault(); void send() }}>
+        <form className="stack sheet" onSubmit={(e: FormEvent) => { e.preventDefault(); void send() }}>
           <label htmlFor="prompt">寫一個畫得出來的東西，越怪越好</label>
           <input id="prompt" value={text} maxLength={30} autoComplete="off"
             placeholder="例如：恐龍排隊買雞排" onChange={(e) => setText(e.target.value)} />
@@ -38,7 +39,7 @@ export function PromptPhase({ view, refresh }: { view: RoomView; refresh: () => 
         </form>
       ) : (
         <>
-          <div className="card"><p>你的題目，先別告訴別人</p><p className="prompt">{saved}</p></div>
+          <div className="card note-card"><Gift /><div><p>你的題目，先別告訴別人</p><p className="prompt">{saved}</p></div></div>
           <button className="link" onClick={() => { setText(saved); setEditing(true) }}>改一下題目</button>
           <DoneList view={view} />
         </>

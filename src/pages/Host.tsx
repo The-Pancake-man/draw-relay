@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { Clock } from '../art/Mascots'
 import { ErrorNote, Page } from '../components/Notice'
 import { useAction } from '../hooks/useAction'
 import { api } from '../lib/api'
@@ -20,8 +21,8 @@ export function Host() {
 
   return (
     <Page>
-      <h1>裁判控場</h1>
-      <form onSubmit={create} className="stack">
+      <header className="hello"><Clock /><h1>裁判控場</h1></header>
+      <form onSubmit={create} className="stack sheet">
         <h2>建立新房間</h2>
         <label htmlFor="new-pin">設定裁判 PIN（6 位數字）</label>
         <PinInput id="new-pin" value={pin} onChange={setPin} />
@@ -30,7 +31,7 @@ export function Host() {
         <ErrorNote text={error} />
       </form>
       <ClaimForm onDone={(code) => navigate(`/host/${code}`)} />
-      <Link to="/">回首頁</Link>
+      <Link to="/" className="foot-link">回首頁</Link>
     </Page>
   )
 }
@@ -50,7 +51,7 @@ export function ClaimForm({ code: fixed, onDone }: { code?: string; onDone: (cod
   }
 
   return (
-    <form onSubmit={submit} className="stack">
+    <form onSubmit={submit} className="stack sheet">
       <h2>接手控場</h2>
       <label htmlFor="claim-code">房間代碼</label>
       <input id="claim-code" className="code-input" value={code} maxLength={4} readOnly={!!fixed}

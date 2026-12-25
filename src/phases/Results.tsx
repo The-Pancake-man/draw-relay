@@ -1,8 +1,20 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { Avatar } from '../art/Mascots'
 import { Drawing } from '../components/Drawing'
 import type { ResultRow, RoomView, Verdict } from '../lib/api'
 
 export const VERDICT: Record<Verdict, string> = { correct: '對', half: '半對', wrong: '不對', skipped: '未作答' }
+/** 圈、三角、叉，跟考卷一樣 */
+export function Mark({ verdict }: { verdict: Verdict }) {
+  if (verdict === 'skipped') return null
+  return (
+    <svg className="mark" viewBox="0 0 24 24" aria-hidden="true">
+      {verdict === 'correct' ? <circle cx="12" cy="12" r="8.5" />
+        : verdict === 'half' ? <path d="M12 4l9 16H3z" /> : <path d="M5 5l14 14M19 5L5 19" />}
+    </svg>
+  )
+}
+
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} 秒`
 
 /** 公審：全場同步，只顯示正在審的那一位。裁判的按鈕由 children 放進來。 */
@@ -17,7 +29,7 @@ export function ReviewStage({ view, children }: { view: RoomView; children?: Rea
         <section className="answer" aria-live="polite">
           <p className="label">
             {review.mode === 'rejudge' ? '重判' : `第 ${review.index} / ${review.count} 位`}
-            ，{review.nickname}，{seconds(review.elapsed_ms)}
+            ，<b>{review.nickname}</b>，{seconds(review.elapsed_ms)}
           </p>
           <p className="answer-text">{review.answer}</p>
           {review.verdict && <p className="label">目前判定：{VERDICT[review.verdict]}</p>}
@@ -66,7 +78,7 @@ export function ResultTable({ view, action }: { view: RoomView; action?: (row: R
       <ul className="results">
         {view.results!.map((r) => (
           <li key={r.player_id} className={r.player_id === view.me?.id ? 'mine' : ''}>
-            <span className={`verdict ${r.verdict}`}>{VERDICT[r.verdict]}</span>
+            <span className={`verdict ${r.verdict}`}><Mark verdict={r.verdict} />{VERDICT[r.verdict]}</span>
             <span className="who">
               <b>{r.nickname}</b>
               <small>{r.answer ?? '沒有交答案'}{r.elapsed_ms !== null && `，${seconds(r.elapsed_ms)}`}</small>
@@ -91,7 +103,8 @@ export function Standings({ view }: { view: RoomView }) {
     <ol className="standings">
       {view.standings!.map((s) => (
         <li key={s.player_id} className={s.player_id === view.me?.id ? 'mine' : ''}>
-          <span className="rank">{s.rank}</span>
+          <span className={`rank r${s.rank}`}>{s.rank}</span>
+          <Avatar id={s.player_id} />
           <span className="who"><b>{s.nickname}</b></span>
           <span className="points">{s.points} 分</span>
         </li>

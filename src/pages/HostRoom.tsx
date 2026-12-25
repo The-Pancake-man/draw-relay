@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
+import { Avatar } from '../art/Mascots'
 import { ErrorNote, OfflineBar, Page, RoomLoading } from '../components/Notice'
 import { DoneList, phaseTitle, Timer } from '../components/Progress'
 import { useAction } from '../hooks/useAction'
 import { useRoomView } from '../hooks/useRoomView'
 import { api, inviteUrl, type PlayerInfo, type RoomView, type Verdict } from '../lib/api'
 import { Evolution } from '../phases/Evolution'
-import { ResultTable, ReviewStage, Standings, VERDICT } from '../phases/Results'
+import { ResultTable, ReviewStage, Mark, Standings, VERDICT } from '../phases/Results'
 import { ClaimForm } from './Host'
 
 export function HostRoom() {
@@ -21,7 +22,7 @@ export function HostRoom() {
   return (
     <Page wide>
       <OfflineBar error={error} />
-      <h1>房間 {view.code}</h1>
+      <h1 className="room">房間 <span>{view.code}</span></h1>
       {view.phase === 'lobby'
         ? <Lobby view={view} refresh={refresh} />
         : <Started view={view} refresh={refresh} />}
@@ -63,9 +64,9 @@ function Lobby({ view, refresh }: Props) {
       </div>
       <h2>玩家 {count} / {view.expected_players}</h2>
       {count === 0 && <p>還沒有人加入。把連結傳給朋友，或投影 QR Code。</p>}
-      <ul className="manage">
+      {count > 0 && <ul className="manage sheet">
         {view.players.map((p) => <PlayerRow key={p.id} p={p} code={view.code} refresh={refresh} canRemove />)}
-      </ul>
+      </ul>}
       <button className="big" disabled={busy || !enough} onClick={start}>開始遊戲</button>
       {!enough && <p className="hint">至少要 {view.min_players} 位玩家才能開始。</p>}
       <ErrorNote text={error} />
@@ -137,7 +138,7 @@ function Started({ view, refresh }: Props) {
 
       <details open={view.phase === 'prompt' || view.phase === 'drawing' || undefined} className="manage-box">
         <summary>玩家與房間管理</summary>
-        <ul className="manage">
+        <ul className="manage sheet">
           {view.players.map((p) => <PlayerRow key={p.id} p={p} code={view.code} refresh={refresh} playing />)}
         </ul>
         <button className="secondary" disabled={busy} onClick={reset}>結束這局，回到大廳</button>
@@ -157,7 +158,7 @@ function JudgeButtons({ busy, onJudge }: { busy: boolean; onJudge: (verdict: Ver
     <div className="judge">
       {(['correct', 'half', 'wrong'] as const).map((verdict) => (
         <button key={verdict} className={verdict} disabled={busy || !ready} onClick={() => onJudge(verdict)}>
-          {VERDICT[verdict]}
+          <Mark verdict={verdict} />{VERDICT[verdict]}
         </button>
       ))}
     </div>
@@ -170,6 +171,7 @@ function PlayerRow({ p, code, refresh, canRemove, playing }: {
   const { busy, error, run } = useAction()
   return (
     <li>
+      <Avatar id={p.id} />
       <span className={p.online && p.active ? 'name' : 'name away'}>
         {playing && p.active && p.done && '✓ '}{p.nickname}
         {!p.active ? '（已離場）' : !p.online && '（離線）'}

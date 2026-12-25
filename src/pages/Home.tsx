@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { DriftStrip } from '../art/Mascots'
 
 export function Home() {
   const [code, setCode] = useState('')
@@ -13,8 +14,10 @@ export function Home() {
 
   return (
     <main className="page">
-      <h1>畫圖接龍走鐘猜題</h1>
-      <form onSubmit={join} className="stack">
+      <h1 className="title">畫圖接龍<br />走鐘猜題</h1>
+      <DriftStrip />
+      <p className="lead">一個題目傳五棒，最後那張還猜得出來嗎？</p>
+      <form onSubmit={join} className="stack sheet">
         <label htmlFor="code">房間代碼</label>
         <input
           id="code"
@@ -27,7 +30,7 @@ export function Home() {
         />
         <button disabled={!roomCode}>加入遊戲</button>
       </form>
-      <Link to="/host">我是裁判</Link>
+      <Link to="/host" className="foot-link">我是裁判</Link>
     </main>
   )
 }

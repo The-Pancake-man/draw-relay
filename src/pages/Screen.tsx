@@ -1,5 +1,6 @@
 import { QRCodeSVG } from 'qrcode.react'
 import { useParams } from 'react-router'
+import { Avatar, Clock, Crayon, DriftStrip } from '../art/Mascots'
 import { OfflineBar, RoomLoading } from '../components/Notice'
 import { Drawing } from '../components/Drawing'
 import { DoneList, phaseTitle, Timer } from '../components/Progress'
@@ -20,7 +21,7 @@ export function Screen() {
   return (
     <main className="screen">
       <OfflineBar error={error} />
-      <h1>畫圖接龍走鐘猜題</h1>
+      <header className="screen-title"><h1>畫圖接龍走鐘猜題</h1><DriftStrip /></header>
       <div className="screen-join">
         <QRCodeSVG value={inviteUrl(view.code)} size={320} marginSize={2} className="qr" />
         <div>
@@ -30,7 +31,7 @@ export function Screen() {
         </div>
       </div>
       <ul className="players">
-        {view.players.map((p) => <li key={p.id} className={p.online ? '' : 'away'}>{p.nickname}</li>)}
+        {view.players.map((p) => <li key={p.id} className={p.online ? '' : 'away'}><Avatar id={p.id} />{p.nickname}</li>)}
       </ul>
     </main>
   )
@@ -54,7 +55,12 @@ function Playing({ view, error }: { view: RoomView; error: string | null }) {
         ) : view.phase === 'reviewing' ? <ReviewStage view={view} />
           : view.phase === 'summary' ? <ResultTable view={view} />
             : view.replay ? <EvolutionWall view={view} /> : view.standings ? <Standings view={view} />
-              : <DoneList view={view} />}
+              : (
+                <div className="stage waiting-stage">
+                  {view.phase === 'prompt' ? <Crayon /> : <Clock stage={Math.min(Math.max(view.round, 1), 5) - 1} />}
+                  <div><DoneList view={view} /></div>
+                </div>
+              )}
       </main>
     )
 }

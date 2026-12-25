@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
+import { Clock, Gift } from '../art/Mascots'
 import { Drawing } from '../components/Drawing'
 import { ErrorNote } from '../components/Notice'
 import { DoneList, phaseTitle, Timer } from '../components/Progress'
@@ -28,7 +29,12 @@ export function GuessPhase({ view, refresh }: Props) {
       </header>
       {status === 'pending'
         ? <GuessForm key={chain.index} view={view} refresh={refresh} started={started} />
-        : <p className="card">{REASON[status]}{view.task?.answer && <><br />你猜：<b>{view.task.answer}</b></>}</p>}
+        : (
+          <p className="card note-card">
+            {status === 'owner' || status === 'saw_prompt' ? <Gift /> : <Clock />}
+            <span>{REASON[status]}{view.task?.answer && <><br />你猜：<b>{view.task.answer}</b></>}</span>
+          </p>
+        )}
       <Drawing path={chain.image_path} alt="最後一棒畫的圖" hidden={!started} />
       {status !== 'pending' && <DoneList view={view} />}
     </>

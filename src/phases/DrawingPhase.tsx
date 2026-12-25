@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
+import { Clock } from '../art/Mascots'
 import { DrawingBoard } from '../components/canvas/DrawingBoard'
 import { hasInk, type Stroke } from '../components/canvas/strokes'
 import { ErrorNote } from '../components/Notice'
@@ -17,7 +18,10 @@ export function DrawingPhase({ view, refresh }: Props) {
   return (
     <>
       <header className="phase-head"><h1>{phaseTitle(view)}</h1><Timer view={view} /></header>
-      <p>{task?.status === 'submitted' ? '交出去了！等其他人畫完。' : '這一輪沒有你的圖，等下一輪。'}</p>
+      <p className="card note-card">
+        <Clock stage={Math.min(view.round, 5) - 1} />
+        <span>{task?.status === 'submitted' ? '交出去了！等其他人畫完。' : '這一輪沒有你的圖，等下一輪。'}</span>
+      </p>
       <DoneList view={view} />
     </>
   )
@@ -83,7 +87,7 @@ function Draw({ view, task, stepId, refresh }: Props & { task: Task; stepId: str
           <h1>第 {view.round} / {view.rounds} 輪，{task.image_path ? '照這張圖重畫' : '請畫出'}</h1>
           {task.image_path
             ? <SourceImage path={task.image_path} />
-            : <p className="prompt-bar">{task.prompt}</p>}
+            : <p className={(task.prompt ?? '').length > 11 ? 'prompt-bar long' : 'prompt-bar'}>{task.prompt}</p>}
         </div>
         <Timer view={view} />
       </header>

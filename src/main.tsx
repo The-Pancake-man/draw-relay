@@ -7,6 +7,7 @@ import { Host } from './pages/Host'
 import { HostRoom } from './pages/HostRoom'
 import { Screen } from './pages/Screen'
 import { configProblem } from './lib/supabase'
+import '@fontsource/huninn'
 import './styles.css'
 
 createRoot(document.getElementById('root')!).render(

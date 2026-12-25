@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useParams } from 'react-router'
+import { Avatar, Crayon, Gift } from '../art/Mascots'
 import { ErrorNote, OfflineBar, Page, RoomLoading } from '../components/Notice'
 import { useAction } from '../hooks/useAction'
 import { useRoomView } from '../hooks/useRoomView'
@@ -43,8 +44,22 @@ function Playing({ view, refresh }: { view: RoomView; refresh: () => Promise<voi
       <header className="phase-head"><h1>{phaseTitle(view)}</h1></header>
       {view.phase === 'reviewing' && <ReviewStage view={view} />}
       {view.phase === 'summary' && <ResultTable view={view} />}
+      {view.phase === 'finished' && <FinalNote view={view} />}
       {view.replay ? <Evolution key={view.chain!.index} view={view} /> : view.phase !== 'summary' && view.standings && <Standings view={view} />}
     </>
+  )
+}
+
+/** 最後把自己的名次單獨講清楚 */
+function FinalNote({ view }: { view: RoomView }) {
+  const mine = view.standings?.find((s) => s.player_id === view.me?.id)
+  if (!mine) return null
+  const tied = view.standings!.filter((s) => s.rank === mine.rank).length > 1
+  return (
+    <p className="card note-card">
+      <Gift />
+      <span>你是第 <b>{mine.rank}</b> 名！<br />{tied ? '有人跟你同名次，誰先抽你們自己喬。' : '照名次抽禮物。'}</span>
+    </p>
   )
 }
 
@@ -70,9 +85,12 @@ function JoinForm({ view, onDone }: { view: RoomView; onDone: () => Promise<void
 
   return (
     <>
-      <h1>{useCode ? '回到座位' : '加入遊戲'}</h1>
+      <header className="hello">
+        <Crayon />
+        <h1>{useCode ? '回到座位' : '加入遊戲'}</h1>
+      </header>
       {started && <p>遊戲已經開始。用原本的暱稱和重連碼回到座位，忘記重連碼可以問裁判。</p>}
-      <form onSubmit={submit} className="stack">
+      <form onSubmit={submit} className="stack sheet">
         <label htmlFor="nickname">暱稱</label>
         <input id="nickname" value={nickname} maxLength={12} autoComplete="off"
           onChange={(e) => setNickname(e.target.value)} />
@@ -102,18 +120,21 @@ function Waiting({ view }: { view: RoomView }) {
   const rejoinCode = view.me?.rejoin_code
   return (
     <>
-      <h1>{view.me?.nickname}，你已加入</h1>
-      <p>等裁判開始遊戲。目前 {view.players.length} 人。</p>
+      <header className="hello">
+        <Avatar id={view.me!.id} />
+        <h1>{view.me?.nickname}，你已加入</h1>
+      </header>
       {rejoinCode && (
-        <div className="card">
-          <p>你的重連碼，建議截圖。換手機或瀏覽器時用得到。</p>
+        <div className="card code-card">
+          <p>你的重連碼<br /><small>換手機或瀏覽器時用得到，請截圖</small></p>
           <p className="big-code">{rejoinCode}</p>
         </div>
       )}
+      <p>等裁判開始遊戲，目前 {view.players.length} 人</p>
       <ul className="players">
         {view.players.map((p) => (
           <li key={p.id} className={p.online ? '' : 'away'}>
-            {p.nickname}{p.id === view.me?.id && '（你）'}
+            <Avatar id={p.id} />{p.nickname}{p.id === view.me?.id && '（你）'}
           </li>
         ))}
       </ul>

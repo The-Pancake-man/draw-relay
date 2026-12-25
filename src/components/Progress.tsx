@@ -1,3 +1,4 @@
+import { Avatar } from '../art/Mascots'
 import { useCountdown, useStarted } from '../hooks/useCountdown'
 import type { RoomView } from '../lib/api'
 
@@ -5,10 +6,16 @@ export function Timer({ view }: { view: RoomView }) {
   const left = useCountdown(view)
   const started = useStarted(view)
   if (left === null) return null
-  if (!started) return <span className="timer" role="timer">預備</span>
+  const text = !started ? '預備' : left > 0 ? left : '收卷'
   return (
-    <span className={left <= 10 ? 'timer urgent' : 'timer'} role="timer">
-      {left > 0 ? left : '收卷中'}
+    <span className={started && left <= 10 ? 'timer urgent' : 'timer'} role="timer">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M36 84l-6 11M64 84l6 11" />
+        <path className="bell" d="M14 34a17 15 0 0 1 26-18zM86 34a17 15 0 0 0-26-18z" />
+        <circle className="body" cx="50" cy="52" r="39" />
+        <circle className="face" cx="50" cy="52" r="31" />
+      </svg>
+      <b className={typeof text === 'string' ? 'word' : ''}>{text}</b>
     </span>
   )
 }
@@ -35,7 +42,7 @@ export function DoneList({ view }: { view: RoomView }) {
       <p>已交 {waiting.filter((p) => p.done).length} / {waiting.length}</p>
       <ul className="players">
         {waiting.map((p) => (
-          <li key={p.id} className={p.done ? 'done' : 'waiting'}>{p.done ? '✓ ' : ''}{p.nickname}</li>
+          <li key={p.id} className={p.done ? 'done' : 'waiting'}><Avatar id={p.id} />{p.nickname}{p.done && <i>✓</i>}</li>
         ))}
       </ul>
     </>
