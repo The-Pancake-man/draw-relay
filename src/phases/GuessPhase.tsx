@@ -1,9 +1,8 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Gift } from '../art/Mascots'
-import { Reindeer } from '../art/Winter'
 import { Drawing } from '../components/Drawing'
 import { ErrorNote } from '../components/Notice'
 import { DoneList, phaseTitle, Timer } from '../components/Progress'
+import { PlayerAvatar, Who } from '../components/Who'
 import { useAction } from '../hooks/useAction'
 import { useOnDeadline, useStarted } from '../hooks/useCountdown'
 import { api, retry, type RoomView } from '../lib/api'
@@ -25,14 +24,14 @@ export function GuessPhase({ view, refresh }: Props) {
   return (
     <>
       <header className="phase-head">
-        <div className="brief"><h1>{phaseTitle(view)}</h1><p className="prompt-bar">{chain.owner} 出的題目</p></div>
+        <div className="brief"><h1>{phaseTitle(view)}</h1><p className="prompt-bar"><Who view={view} name={chain.owner} /> 出的題目</p></div>
         <Timer view={view} />
       </header>
       {status === 'pending'
         ? <GuessForm key={chain.index} view={view} refresh={refresh} started={started} />
         : (
           <p className="card note-card">
-            {status === 'owner' || status === 'saw_prompt' ? <Gift /> : <Reindeer />}
+            <PlayerAvatar view={view} name={view.me!.nickname} />
             <span>{REASON[status]}{view.task?.answer && <><br />你猜：<b>{view.task.answer}</b></>}</span>
           </p>
         )}

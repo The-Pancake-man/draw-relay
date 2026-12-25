@@ -6,6 +6,7 @@ import { Tree } from '../art/Winter'
 import { OfflineBar, RoomLoading } from '../components/Notice'
 import { Drawing } from '../components/Drawing'
 import { DoneList, phaseTitle, Timer } from '../components/Progress'
+import { Who } from '../components/Who'
 import { useStarted } from '../hooks/useCountdown'
 import { useRoomView } from '../hooks/useRoomView'
 import { inviteUrl, type RoomView } from '../lib/api'
@@ -51,7 +52,7 @@ function Playing({ view, error }: { view: RoomView; error: string | null }) {
             <Drawing path={view.chain!.image_path} alt="最後一棒畫的圖" hidden={!started} />
             <div>
               <p className="label">出題者</p>
-              <p className="prompt">{view.chain!.owner}</p>
+              <p className="prompt"><Who view={view} name={view.chain!.owner} /></p>
               <DoneList view={view} />
             </div>
           </div>

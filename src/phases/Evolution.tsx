@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Drawing } from '../components/Drawing'
+import { PlayerAvatar, Who } from '../components/Who'
 import { useDrawing } from '../hooks/useDrawing'
 import type { ReplayInfo, RoomView } from '../lib/api'
 
@@ -13,18 +14,18 @@ export function Evolution({ view }: { view: RoomView }) {
   const frame = frames[picked]!
   return (
     <div className="evolution">
-      <p className="caption">{view.chain!.owner} 出的原題目：<b>{view.chain!.prompt}</b></p>
+      <p className="caption"><Who view={view} name={view.chain!.owner} /> 出的原題目：<b>{view.chain!.prompt}</b></p>
       <div className="frame">
         {frame.image_path
           ? <Drawing path={frame.image_path} alt={`第 ${frame.round} 棒，${frame.artist} 畫的圖`} />
           : <p>{NOT_DRAWN}</p>}
       </div>
-      <p className="caption">第 {frame.round} 棒，<b>{frame.artist}</b></p>
+      <p className="caption">第 {frame.round} 棒 <Who view={view} name={frame.artist} /></p>
       <div className="strip" role="group" aria-label="選擇要看哪一棒的圖">
         {frames.map((f, i) => (
           <button key={f.round} aria-pressed={i === picked} onClick={() => setPicked(i)}
             aria-label={`第 ${f.round} 棒，${f.artist}`}>
-            <Thumb frame={f} /><span>{f.artist}</span>
+            <Thumb frame={f} /><PlayerAvatar view={view} name={f.artist} /><span>{f.artist}</span>
           </button>
         ))}
       </div>
@@ -42,12 +43,12 @@ export function EvolutionWall({ view }: { view: RoomView }) {
   return (
     <ol className="wall">
       <li>
-        <p className="caption"><b>{view.chain!.owner}</b> 出題</p>
+        <p className="caption"><Who view={view} name={view.chain!.owner} /> 出題</p>
         <div className="frame title-frame"><p>{view.chain!.prompt}</p></div>
       </li>
       {view.replay!.frames.map((f) => (
         <li key={f.round}>
-          <p className="caption">第 {f.round} 棒，<b>{f.artist}</b></p>
+          <p className="caption">第 {f.round} 棒 <Who view={view} name={f.artist} /></p>
           <div className="frame">
             {f.image_path ? <Drawing path={f.image_path} alt={`${f.artist} 畫的圖`} /> : <p>{NOT_DRAWN}</p>}
           </div>

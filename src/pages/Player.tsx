@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useParams } from 'react-router'
 import { Avatar } from '../art/Avatar'
-import { Reindeer, Santa } from '../art/Winter'
+import { Reindeer } from '../art/Winter'
 import { AvatarPicker } from '../components/AvatarPicker'
+import { PlayerAvatar } from '../components/Who'
 import { ErrorNote, OfflineBar, Page, RoomLoading } from '../components/Notice'
 import { useAction } from '../hooks/useAction'
 import { useRoomView } from '../hooks/useRoomView'
@@ -59,7 +60,7 @@ function FinalNote({ view }: { view: RoomView }) {
   const tied = view.standings!.filter((s) => s.rank === mine.rank).length > 1
   return (
     <p className="card note-card">
-      <Santa />
+      <PlayerAvatar view={view} name={mine.nickname} />
       <span>你是第 <b>{mine.rank}</b> 名！<br />{tied ? '有人跟你同名次，誰先抽你們自己喬。' : '照名次抽禮物。'}</span>
     </p>
   )

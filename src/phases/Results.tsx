@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Avatar } from '../art/Avatar'
+import { PlayerAvatar, Who } from '../components/Who'
 import { Drawing } from '../components/Drawing'
 import type { ResultRow, RoomView, Verdict } from '../lib/api'
 
@@ -24,8 +25,10 @@ export function ReviewStage({ view, children }: { view: RoomView; children?: Rea
     <div className="stage">
       <Drawing path={chain.image_path} alt="最後一棒畫的圖" />
       <div>
-        <p className="label">{chain.owner} 出的原題目</p>
+        <p className="label"><Who view={view} name={chain.owner} /> 出的原題目</p>
         <p className="prompt">{chain.prompt}</p>
+        <div className="speaker">
+        <PlayerAvatar view={view} name={review.nickname} />
         <section className="answer" aria-live="polite">
           <p className="label">
             {review.mode === 'rejudge' ? '重判' : `第 ${review.index} / ${review.count} 位`}
@@ -34,6 +37,7 @@ export function ReviewStage({ view, children }: { view: RoomView; children?: Rea
           <p className="answer-text">{review.answer}</p>
           {review.verdict && <p className="label">目前判定：{VERDICT[review.verdict]}</p>}
         </section>
+        </div>
         {children}
       </div>
     </div>
@@ -67,7 +71,7 @@ export function ResultTable({ view, action }: { view: RoomView; action?: (row: R
   const total = new Map(view.standings?.map((s) => [s.player_id, s]))
   return (
     <>
-      <p className="label">{chain.owner} 出的原題目</p>
+      <p className="label"><Who view={view} name={chain.owner} /> 出的原題目</p>
       <p className="prompt">{chain.prompt}</p>
       {changes && (
         <div className="changes" role="status">
@@ -79,6 +83,7 @@ export function ResultTable({ view, action }: { view: RoomView; action?: (row: R
         {view.results!.map((r) => (
           <li key={r.player_id} className={r.player_id === view.me?.id ? 'mine' : ''}>
             <span className={`verdict ${r.verdict}`}><Mark verdict={r.verdict} />{VERDICT[r.verdict]}</span>
+            <PlayerAvatar view={view} name={r.nickname} />
             <span className="who">
               <b>{r.nickname}</b>
               <small>{r.answer ?? '沒有交答案'}{r.elapsed_ms !== null && `，${seconds(r.elapsed_ms)}`}</small>
@@ -87,7 +92,7 @@ export function ResultTable({ view, action }: { view: RoomView; action?: (row: R
             <span className="points">
               {signed(r.points)}
               {total.has(r.player_id) && (
-                <small>總分 {total.get(r.player_id)!.points}，第 {total.get(r.player_id)!.rank} 名</small>
+                <small><span>總分 {total.get(r.player_id)!.points}，</span><span>第 {total.get(r.player_id)!.rank} 名</span></small>
               )}
             </span>
           </li>

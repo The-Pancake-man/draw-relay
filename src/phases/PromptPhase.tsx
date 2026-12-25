@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Gift } from '../art/Mascots'
 import { ErrorNote } from '../components/Notice'
 import { DoneList, Timer } from '../components/Progress'
+import { PlayerAvatar } from '../components/Who'
 import { useAction } from '../hooks/useAction'
 import { useOnDeadline } from '../hooks/useCountdown'
 import { api, type RoomView } from '../lib/api'
@@ -39,7 +39,7 @@ export function PromptPhase({ view, refresh }: { view: RoomView; refresh: () => 
         </form>
       ) : (
         <>
-          <div className="card note-card"><Gift /><div><p>你的題目，先別告訴別人</p><p className="prompt">{saved}</p></div></div>
+          <div className="card note-card"><PlayerAvatar view={view} name={view.me!.nickname} /><div><p>你的題目，先別告訴別人</p><p className="prompt">{saved}</p></div></div>
           <button className="link" onClick={() => { setText(saved); setEditing(true) }}>改一下題目</button>
           <DoneList view={view} />
         </>
