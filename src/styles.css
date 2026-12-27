@@ -64,6 +64,26 @@ small { font-size: 0.875em; }
 .ground .g3 { left: 46%; bottom: 0.875rem; width: 4rem; height: 4rem; }
 .ground .g4 { right: calc(3% + 4.25rem); bottom: 1rem; }
 .ground .g5 { right: 3%; bottom: 0.5rem; }
+/* 三隻偶爾動一下。週期長短不同，所以不會每次都同時動；大部分時間是靜止的 */
+.ground :is(.g3, .g4, .g5) { transform-origin: 50% 94%; }
+.ground .g3 { animation: wobble 7s ease-in-out 1.5s infinite; }
+.ground .g4 { animation: skip 9s ease-in-out 3s infinite; }
+.ground .g5 { animation: jump 11s ease-in-out 5s infinite; }
+@keyframes wobble { 0%, 18%, 100% { transform: none; } 3%, 11% { transform: rotate(-9deg); } 7%, 15% { transform: rotate(9deg); } }
+@keyframes skip {
+  0%, 15%, 100% { transform: none; }
+  2%, 7.5%, 13% { transform: scale(1.08, 0.9); }
+  4.5% { transform: translateY(-1.125rem) rotate(-5deg); }
+  10% { transform: translateY(-0.875rem) rotate(5deg); }
+}
+@keyframes jump {
+  0%, 16%, 100% { transform: none; }
+  2% { transform: scale(1.1, 0.86); }
+  5.5% { transform: translateY(-1.5rem) scale(0.96, 1.05); }
+  9% { transform: scale(1.08, 0.9); }
+  11.5% { transform: rotate(-5deg); }
+  14% { transform: rotate(5deg); }
+}
 #root:has(.screen) .lights { height: 5vmin; }
 #root:has(.screen :is(.drawing, .results)) .ground .art { display: none; }
 #root:has(.waiting-stage) .ground :is(.g1, .g2, .g3) { display: none; }
@@ -339,6 +359,7 @@ button, .button { transition: transform 0.12s ease-out, box-shadow 0.12s ease-ou
   .source:hover img { transform: scale(1.08); }
 }
 @media (prefers-reduced-motion: reduce) {
+  .ground .art { animation: none !important; }
   button, .button, button i, button .art, button .mark { transition: none !important; animation: none !important; }
   .timer.urgent { animation: none; }
   .crayons svg { transition: none; }
