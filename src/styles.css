@@ -14,10 +14,12 @@
   font-family: 'Huninn', system-ui, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
   line-height: 1.55;
   color: var(--ink);
-  background: var(--desk);
 }
 * { box-sizing: border-box; }
-body { margin: 0; }
+/* 手機工具列後面露出的是 html 的底色：頁面以上是天空藍，頁面以下接雪地的白。畫圖頁沒有雪地，維持全藍。 */
+:root { background: linear-gradient(var(--desk), var(--desk)) 0 -100vh / 100% calc(100% + 100vh) no-repeat #fff; }
+:root:has(.board) { background: var(--desk); }
+body { margin: 0; background: var(--desk); }
 p { margin: 0 0 0.75rem; }
 h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 1rem; }
 h2 { font-size: 1.25rem; line-height: 1.3; margin: 0; }
