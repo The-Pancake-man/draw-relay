@@ -11,6 +11,9 @@ import { configProblem } from './lib/supabase'
 import '@fontsource/huninn'
 import './styles.css'
 
+// iPhone 要有觸控監聽，按鈕的「按下」效果才會出現
+document.addEventListener('touchstart', () => {}, { passive: true })
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Winter />

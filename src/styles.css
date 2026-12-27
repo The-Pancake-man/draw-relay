@@ -311,7 +311,35 @@ button:disabled { color: #6d6c8b; background: #e6f1f7; border-color: #9fb4c4; bo
   .screen .drawing { width: 100%; max-width: 100%; margin-bottom: 1rem; }
   .screen .results, .screen .standings { columns: 1; }
 }
+/* ── 按鈕互動。滑過的效果只給滑鼠，手機點完才不會卡在亮起的狀態 ── */
+button, .button { transition: transform 0.12s ease-out, box-shadow 0.12s ease-out, background-color 0.12s; }
+.link:not(:disabled):active { color: var(--tomato); }
+.swatch:active i, .hues button:active i { transform: scale(0.8); }
+.tool:not(:disabled):active { background: var(--sun); }
+.strip button:active i { transform: scale(0.93); }
+.swatch i, .hues i, .strip i, .kinds .art, .judge .mark { transition: transform 0.15s ease-out; }
+/* 選到的時候彈一下 */
+.kinds [aria-pressed='true'] .art { animation: hop 0.4s ease-out; }
+.hues [aria-pressed='true'] i, .swatch[aria-pressed='true'] i { animation: pop 0.25s ease-out; }
+@keyframes hop { 35% { transform: translateY(-9px) rotate(-6deg); } 70% { transform: translateY(0) scale(1.08, 0.92); } }
+@keyframes pop { 50% { transform: scale(1.25); } }
+@media (hover: hover) {
+  :is(.stack > button, .guess-form button, .big, .secondary, .judge button):not(:disabled, :active):hover { transform: translateY(-3px); box-shadow: 0 7px 0 var(--ink); }
+  .big:not(:disabled):hover, .stack > button:not(:disabled):hover, .guess-form button:not(:disabled):hover { background-color: #ffd96b; }
+  .secondary:not(:disabled):hover { background-color: #fff0c4; }
+  .accent.big:not(:disabled):hover { background-color: #8adcbb; }
+  .judge button:not(:disabled):hover .mark { transform: scale(1.2) rotate(-8deg); }
+  .link:not(:disabled):hover, .foot-link:hover { text-decoration-thickness: 3px; }
+  .kinds button:not([aria-pressed='true']):hover { background: #eef8fd; }
+  .kinds button:hover .art { transform: translateY(-4px) rotate(-4deg); }
+  .hues button:hover i, .swatch:hover i { transform: scale(1.15); }
+  .tool:not(:disabled, [aria-pressed='true']):hover { background: #fff0c4; }
+  .crayons button:not([aria-pressed='true']):hover svg { transform: translateY(0.625rem); }
+  .strip button:hover i { transform: translateY(-3px) rotate(-2deg); }
+  .source:hover img { transform: scale(1.08); }
+}
 @media (prefers-reduced-motion: reduce) {
+  button, .button, button i, button .art, button .mark { transition: none !important; animation: none !important; }
   .timer.urgent { animation: none; }
   .crayons svg { transition: none; }
   .snow i { animation: none; top: calc(var(--y, 1) * 1%); }
