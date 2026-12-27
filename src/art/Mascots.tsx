@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 
 // 這個遊戲的原創角色：會跑的鬧鐘「走鐘」、蠟筆、長腳的禮物
 const INK = '#2b2a4c'
@@ -165,9 +165,40 @@ export const Monster = ({ className, color = '#7fc8f0' }: { className?: string; 
   <Art className={className}>{monsterBody(color)}</Art>
 )
 
-/** 首頁主視覺：一眼看懂這個遊戲在玩什麼 */
-export const DriftStrip = () => (
-  <div className="drift" role="img" aria-label="同一個鬧鐘被接力重畫五次，最後變成完全不同的東西">
-    {DRIFT.map((_, i) => <span key={i}><Clock stage={i} /></span>)}
-  </div>
-)
+const PICTURE_MS = 950 // 每張圖畫多久，五張一張接一張
+
+/** 首頁主視覺：打開時一張接一張畫出來，一眼看懂這個遊戲在玩什麼 */
+export function DriftStrip() {
+  const strip = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const running: Animation[] = []
+    try {
+      strip.current!.querySelectorAll('svg').forEach((svg, picture) => {
+        const shapes = [...svg.querySelectorAll<SVGGeometryElement>('path, circle')]
+        const each = PICTURE_MS / shapes.length
+        shapes.forEach((shape, i) => {
+          const length = shape.getTotalLength()
+          const dash = `${length} ${length}`
+          // 先描線、再上色。動畫結束就回到原本的樣子，不留任何設定
+          running.push(shape.animate([
+            { opacity: 0, fillOpacity: 0, strokeDasharray: dash, strokeDashoffset: length },
+            { opacity: 1, fillOpacity: 0, strokeDasharray: dash, strokeDashoffset: length * 0.98, offset: 0.02 },
+            { opacity: 1, fillOpacity: 0, strokeDasharray: dash, strokeDashoffset: 0, offset: 0.7 },
+            { opacity: 1, fillOpacity: 1, strokeDasharray: dash, strokeDashoffset: 0 },
+          ], { delay: 250 + picture * PICTURE_MS + i * each, duration: each * 1.8, fill: 'backwards', easing: 'ease-out' }))
+        })
+      })
+    } catch {
+      running.forEach((a) => a.cancel()) // 舊瀏覽器不支援就直接顯示完成的圖
+    }
+    return () => running.forEach((a) => a.cancel())
+  }, [])
+
+  return (
+    <div ref={strip} className="drift" role="img" aria-label="同一個鬧鐘被接力重畫五次，最後變成完全不同的東西">
+      {DRIFT.map((_, i) => <span key={i}><Clock stage={i} /></span>)}
+    </div>
+  )
+}
