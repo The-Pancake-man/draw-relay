@@ -5,6 +5,7 @@ import { Reindeer } from '../art/Winter'
 import { AvatarPicker } from '../components/AvatarPicker'
 import { PlayerAvatar } from '../components/Who'
 import { ErrorNote, OfflineBar, Page, RoomLoading } from '../components/Notice'
+import { Rules } from '../components/Rules'
 import { useAction } from '../hooks/useAction'
 import { useRoomView } from '../hooks/useRoomView'
 import { useWakeLock } from '../hooks/useWakeLock'
@@ -110,6 +111,7 @@ function JoinForm({ view, onDone }: { view: RoomView; onDone: () => Promise<void
         </button>
         <ErrorNote text={error} />
       </form>
+      {!started && <Rules className="secondary wide-button" />}
       {!started && (
         <button className="link" onClick={() => setReturning(!returning)}>
           {returning ? '我是第一次加入' : '我剛剛加入過，但換了手機或瀏覽器'}
@@ -129,6 +131,7 @@ function Waiting({ view, refresh }: { view: RoomView; refresh: () => Promise<voi
         <h1>{view.me?.nickname}，你已加入</h1>
       </header>
       <AvatarPicker view={view} refresh={refresh} />
+      <Rules className="secondary wide-button" />
       {rejoinCode && (
         <div className="card code-card">
           <p>你的重連碼<br /><small>換手機時用得到，請截圖</small></p>

@@ -8,6 +8,7 @@ import { Drawing } from '../components/Drawing'
 import { DoneList, phaseTitle, Timer } from '../components/Progress'
 import { Who } from '../components/Who'
 import { useStarted } from '../hooks/useCountdown'
+import { Rules } from '../components/Rules'
 import { useRoomView } from '../hooks/useRoomView'
 import { inviteUrl, type RoomView } from '../lib/api'
 import { EvolutionWall } from '../phases/Evolution'
@@ -31,6 +32,7 @@ export function Screen() {
           <p>掃描加入，或輸入房間代碼</p>
           <p className="huge-code">{view.code}</p>
           <p>{view.players.length} / {view.expected_players} 人</p>
+          <Rules />
         </div>
       </div>
       <ul className="players">

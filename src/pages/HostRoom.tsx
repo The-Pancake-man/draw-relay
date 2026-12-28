@@ -4,6 +4,7 @@ import { Avatar } from '../art/Avatar'
 import { ErrorNote, OfflineBar, Page, RoomLoading } from '../components/Notice'
 import { DoneList, phaseTitle, Timer } from '../components/Progress'
 import { TickSound } from '../components/TickSound'
+import { Rules } from '../components/Rules'
 import { useAction } from '../hooks/useAction'
 import { useRoomView } from '../hooks/useRoomView'
 import { api, inviteUrl, type PlayerInfo, type RoomView, type Verdict } from '../lib/api'
@@ -65,6 +66,7 @@ function Lobby({ view, refresh }: Props) {
       <div className="row">
         <button className="secondary" onClick={() => void copy()}>{copied ? '已複製' : '複製加入連結'}</button>
         <a className="button secondary" href={`#/screen/${view.code}`} target="_blank" rel="noreferrer">開啟投影畫面</a>
+        <Rules />
       </div>
       <h2>玩家 {count} / {view.expected_players}</h2>
       {count === 0 && <p>還沒有人加入。把連結傳給朋友，或投影 QR Code。</p>}

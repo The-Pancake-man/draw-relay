@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { Rules } from '../components/Rules'
 import { DriftStrip } from '../art/Mascots'
 
 export function Home() {
@@ -30,6 +31,7 @@ export function Home() {
         />
         <button disabled={!roomCode}>加入遊戲</button>
       </form>
+      <Rules className="secondary wide-button" />
       <Link to="/host" className="foot-link">我是裁判</Link>
     </main>
   )
