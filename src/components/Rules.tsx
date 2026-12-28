@@ -49,7 +49,7 @@ const STEPS: { title: string; text: ReactNode; scene: ReactNode }[] = [
     ),
   },
   {
-    title: '分數高的先抽禮物',
+    title: '高分的先抽禮物',
     text: <>最快猜中的拿 12 分，下一位 11 分，依序減少。<b>半對拿一半</b>，不對 0 分。同分就同名次，自己喬誰先抽。</>,
     scene: (
       <div className="scene s-score">
