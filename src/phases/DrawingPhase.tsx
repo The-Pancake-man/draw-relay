@@ -1,9 +1,9 @@
 import { useCallback, useRef, useState } from 'react'
-import { Tree } from '../art/Winter'
 import { DrawingBoard } from '../components/canvas/DrawingBoard'
 import { hasInk, type Stroke } from '../components/canvas/strokes'
 import { ErrorNote } from '../components/Notice'
 import { DoneList, phaseTitle, Timer } from '../components/Progress'
+import { PlayerAvatar } from '../components/Who'
 import { useOnDeadline } from '../hooks/useCountdown'
 import { useDrawing } from '../hooks/useDrawing'
 import { api, errorText, retry, type RoomView, type Task } from '../lib/api'
@@ -13,14 +13,13 @@ type Props = { view: RoomView; refresh: () => Promise<void> }
 
 export function DrawingPhase({ view, refresh }: Props) {
   const task = view.task
-  const turn = view.players.filter((p) => p.in_turn)
   if (task?.step_id && task.status === 'pending')
     return <Draw key={task.step_id} view={view} task={task} stepId={task.step_id} refresh={refresh} />
   return (
     <>
       <header className="phase-head"><h1>{phaseTitle(view)}</h1><Timer view={view} /></header>
       <p className="card note-card">
-        <Tree lit={turn.filter((p) => p.done).length} total={turn.length} />
+        <PlayerAvatar view={view} name={view.me!.nickname} />
         <span>{task?.status === 'submitted' ? '交出去了！等其他人畫完。' : '這一輪沒有你的圖，等下一輪。'}</span>
       </p>
       <DoneList view={view} />
