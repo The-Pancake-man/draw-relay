@@ -3,6 +3,7 @@ import { useParams } from 'react-router'
 import { Avatar } from '../art/Avatar'
 import { ErrorNote, OfflineBar, Page, RoomLoading } from '../components/Notice'
 import { DoneList, phaseTitle, Timer } from '../components/Progress'
+import { TickSound } from '../components/TickSound'
 import { useAction } from '../hooks/useAction'
 import { useRoomView } from '../hooks/useRoomView'
 import { api, inviteUrl, type PlayerInfo, type RoomView, type Verdict } from '../lib/api'
@@ -23,6 +24,7 @@ export function HostRoom() {
     <Page wide>
       <OfflineBar error={error} />
       <h1 className="room">房間 <span>{view.code}</span></h1>
+      <TickSound view={view} />
       {view.phase === 'lobby'
         ? <Lobby view={view} refresh={refresh} />
         : <Started view={view} refresh={refresh} />}
