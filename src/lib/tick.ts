@@ -52,6 +52,16 @@ export function scheduleTicks(msLeft: number): () => void {
   return () => nodes.forEach((n) => n.disconnect())
 }
 
-export function playSample() {
-  if (audioReady()) for (let i = 0; i < 4; i++) tickAt(0.05 + i * 0.5, i % 2 === 0)
+export const SAMPLE_MS = 2000
+
+/** 試聽四聲。第一次點擊時聲音可能還在啟用中，所以等它好了再播。 */
+export async function playSample() {
+  unlock()
+  if (!ctx) return
+  try {
+    if (ctx.state !== 'running') await ctx.resume()
+    for (let i = 0; i < 4; i++) tickAt(0.05 + i * 0.5, i % 2 === 0)
+  } catch {
+    // 不支援就沒有聲音
+  }
 }

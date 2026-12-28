@@ -23,8 +23,10 @@ export function HostRoom() {
   return (
     <Page wide>
       <OfflineBar error={error} />
-      <h1 className="room">房間 <span>{view.code}</span></h1>
-      <TickSound view={view} />
+      <header className="host-bar">
+        <h1 className="room">房間 <span>{view.code}</span></h1>
+        <TickSound view={view} />
+      </header>
       {view.phase === 'lobby'
         ? <Lobby view={view} refresh={refresh} />
         : <Started view={view} refresh={refresh} />}
